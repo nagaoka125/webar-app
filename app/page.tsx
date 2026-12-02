@@ -136,6 +136,11 @@ export default function Home() {
 							マップ
 						</Link>
 					</li>
+					<li>
+						<Link href="/chat" onClick={closeMenu}>
+							AIチャット
+						</Link>
+					</li>
 				</ul>
 			</nav>
 
@@ -257,7 +262,7 @@ export default function Home() {
 					onClick={routeStamp}
 				>
 					<svg
-						className="nav-icon"
+					className="nav-icon"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"

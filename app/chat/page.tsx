@@ -1,0 +1,301 @@
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useEffect, useRef, useState } from "react";
+
+const CHARACTERS = {
+	千利休: {
+		icon: "🍵",
+		greeting:
+			"ようこそ堺へお越しくださいました。私、千利休と申します。どうぞお茶でも召し上がりながら、何なりとお尋ねくだされ。",
+		suggestions: [
+			"🍵 美味しいお茶や和菓子が楽しめる場所は？",
+			"🏯 千利休屋敷跡や椿の井戸について教えてください",
+			"✨ 利休様が考える「おもてなし」の心とは？",
+		],
+	},
+	与謝野晶子: {
+		icon: "✒️",
+		greeting:
+			"まあ、ようこそ堺の街へいらっしゃいました。私は与謝野晶子。美しい風と歴史が息づくこの街を、ご一緒に巡りましょうね。",
+		suggestions: [
+			"🍡 晶子さんが好きな堺の甘いお菓子を教えて！",
+			"📸 写真映えするおすすめスポットを教えて！",
+			"🌸 歌を詠みたくなるような美しい風景はどこ？",
+		],
+	},
+	イルカ: {
+		icon: "🐬",
+		greeting:
+			"キュイ〜！堺へようこそイル！ぼくはドルフィンドームのイルカだよ。自転車に乗って、海辺や古墳へ一緒に冒険に出かけよう！",
+		suggestions: [
+			"🐬 ドルフィンドームってどんな場所イル？",
+			"🍦 サイクリングの途中で食べられるおやつはある？",
+			"🚲 自転車で巡るおすすめの観光コースは？",
+		],
+	},
+} as const;
+
+type CharacterName = keyof typeof CHARACTERS;
+type ChatMessage = { role: "user" | "assistant"; content: string };
+
+export default function ChatPage() {
+	const [character, setCharacter] = useState<CharacterName>("千利休");
+	const [messages, setMessages] = useState<ChatMessage[]>([
+		{ role: "assistant", content: CHARACTERS["千利休"].greeting },
+	]);
+	const [input, setInput] = useState("");
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState("");
+	const [listening, setListening] = useState(false);
+	const bottomRef = useRef<HTMLDivElement>(null);
+	const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+	const voiceBaseInputRef = useRef("");
+
+	useEffect(() => {
+		bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+	}, [messages, loading]);
+
+	const changeCharacter = (name: CharacterName) => {
+		setCharacter(name);
+		setMessages([{ role: "assistant", content: CHARACTERS[name].greeting }]);
+		setError("");
+	};
+
+	const sendMessage = async (text: string) => {
+		const content = text.trim();
+		if (!content || loading) return;
+
+		const nextMessages: ChatMessage[] = [...messages, { role: "user", content }];
+		setMessages(nextMessages);
+		setInput("");
+		setLoading(true);
+		setError("");
+
+		try {
+			const response = await fetch("/api/chat", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ character, messages: nextMessages }),
+			});
+			const data = (await response.json()) as { reply?: string; error?: string };
+
+			if (!response.ok) {
+				throw new Error(data.error || "チャットを取得できませんでした。");
+			}
+			if (!data.reply) {
+				throw new Error("AIから返信がありませんでした。");
+			}
+
+			setMessages((current) => [
+				...current,
+				{ role: "assistant", content: data.reply as string },
+			]);
+		} catch (caughtError) {
+			setError(
+				caughtError instanceof Error
+					? caughtError.message
+					: "通信エラーが発生しました。",
+			);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const submit = (event: FormEvent) => {
+		event.preventDefault();
+		void sendMessage(input);
+	};
+
+	const stopListening = () => {
+		recognitionRef.current?.stop();
+	};
+
+	const startListening = () => {
+		if (loading || listening) {
+			stopListening();
+			return;
+		}
+
+		const Recognition =
+			window.SpeechRecognition || window.webkitSpeechRecognition;
+
+		if (!Recognition) {
+			setError("このブラウザは音声入力に対応していません。ChromeまたはSafariをご利用ください。");
+			return;
+		}
+
+		const recognition = new Recognition();
+		recognition.continuous = false;
+		recognition.interimResults = true;
+		recognition.lang = "ja-JP";
+		voiceBaseInputRef.current = input;
+
+		recognition.onresult = (event) => {
+			let finalText = "";
+			let interimText = "";
+
+			for (let index = event.resultIndex; index < event.results.length; index += 1) {
+				const result = event.results[index];
+				const transcript = result[0]?.transcript || "";
+				if (result.isFinal) {
+					finalText += transcript;
+				} else {
+					interimText += transcript;
+				}
+			}
+
+			const spokenText = `${finalText}${interimText}`.trim();
+			const baseText = voiceBaseInputRef.current.trim();
+			setInput(baseText ? `${baseText} ${spokenText}` : spokenText);
+		};
+
+		recognition.onerror = (event) => {
+			if (event.error === "not-allowed") {
+				setError("マイクへのアクセスが許可されていません。ブラウザ設定を確認してください。");
+			} else if (event.error !== "aborted" && event.error !== "no-speech") {
+				setError("音声を認識できませんでした。もう一度お試しください。");
+			}
+		};
+
+		recognition.onend = () => {
+			setListening(false);
+			recognitionRef.current = null;
+		};
+
+		recognitionRef.current = recognition;
+		setListening(true);
+		setError("");
+
+		try {
+			recognition.start();
+		} catch {
+			setListening(false);
+			setError("音声入力を開始できませんでした。");
+		}
+	};
+
+	useEffect(() => {
+		return () => recognitionRef.current?.stop();
+	}, []);
+
+	return (
+		<main className="chat-page">
+			<header className="chat-header">
+				<Link href="/" className="chat-back" aria-label="ホームへ戻る">←</Link>
+				<div>
+					<h1>堺観光 AIチャット</h1>
+					<span>Sakai Tourism AI Guide</span>
+				</div>
+			</header>
+
+			<section className="character-select" aria-label="キャラクター選択">
+				{(Object.keys(CHARACTERS) as CharacterName[]).map((name) => (
+					<button
+						type="button"
+						key={name}
+						className={character === name ? "character-chip active" : "character-chip"}
+						onClick={() => changeCharacter(name)}
+					>
+						<span>{CHARACTERS[name].icon}</span>
+						{name}
+					</button>
+				))}
+			</section>
+
+			<section className="chat-messages" aria-live="polite">
+				{messages.map((message, index) => (
+					<div key={`${message.role}-${index}`} className={`chat-row ${message.role}`}>
+						{message.role === "assistant" && (
+							<span className="chat-avatar">{CHARACTERS[character].icon}</span>
+						)}
+						<div className="chat-bubble">{message.content}</div>
+					</div>
+				))}
+
+				{loading && (
+					<div className="chat-row assistant">
+						<span className="chat-avatar">{CHARACTERS[character].icon}</span>
+						<div className="chat-bubble typing">考えています…</div>
+					</div>
+				)}
+				<div ref={bottomRef} />
+			</section>
+
+			{!loading && (
+				<section className="chat-suggestions" aria-label="おすすめの質問">
+					{CHARACTERS[character].suggestions.map((suggestion) => (
+						<button
+							type="button"
+							key={suggestion}
+							onClick={() => void sendMessage(suggestion)}
+						>
+							{suggestion}
+						</button>
+					))}
+				</section>
+			)}
+
+			{error && <div className="chat-error">{error}</div>}
+
+			<form className="chat-form" onSubmit={submit}>
+				<input
+					value={input}
+					onChange={(event) => setInput(event.target.value)}
+					placeholder={`${character}にお尋ねください`}
+					aria-label="メッセージ"
+					disabled={loading}
+				/>
+				<button
+					type="button"
+					className={listening ? "voice-button listening" : "voice-button"}
+					aria-label={listening ? "音声入力を停止" : "音声入力を開始"}
+					title={listening ? "音声入力を停止" : "音声入力を開始"}
+					onClick={startListening}
+					disabled={loading}
+				>
+					{listening ? "■" : "🎤"}
+				</button>
+				<button type="submit" disabled={loading || !input.trim()}>
+					送信
+				</button>
+			</form>
+		</main>
+	);
+}
+
+type SpeechRecognitionResultLike = {
+	0: { transcript: string };
+	isFinal: boolean;
+};
+
+interface SpeechRecognitionEventLike extends Event {
+	resultIndex: number;
+	results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionErrorEventLike extends Event {
+	error: string;
+}
+
+interface SpeechRecognitionLike {
+	continuous: boolean;
+	interimResults: boolean;
+	lang: string;
+	start(): void;
+	stop(): void;
+	onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+	onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+	onend: (() => void) | null;
+}
+
+interface SpeechRecognitionConstructor {
+	new (): SpeechRecognitionLike;
+}
+
+declare global {
+	interface Window {
+		SpeechRecognition?: SpeechRecognitionConstructor;
+		webkitSpeechRecognition?: SpeechRecognitionConstructor;
+	}
+}

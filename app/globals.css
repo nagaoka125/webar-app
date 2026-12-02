@@ -452,6 +452,242 @@ a {
   cursor: not-allowed;
 }
 
+.chat-page {
+  min-height: 100vh;
+  background: #edf7ff;
+  padding: 68px 12px 188px;
+  user-select: text;
+}
+
+.chat-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  color: white;
+  background: linear-gradient(180deg, #1b7ec4 0%, #3ba8f0 100%);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.chat-header h1 {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.chat-header span {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.chat-back {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: white;
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: bold;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.character-select {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 10px;
+}
+
+.character-chip {
+  flex: 0 0 auto;
+  border: 1px solid #b8daf2;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: white;
+  color: #1e5f8f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.character-chip span {
+  margin-right: 5px;
+}
+
+.character-chip.active {
+  border-color: #329fe8;
+  background: #329fe8;
+  color: white;
+}
+
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 220px;
+}
+
+.chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.chat-row.user {
+  justify-content: flex-end;
+}
+
+.chat-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid #d8eaf7;
+  font-size: 20px;
+}
+
+.chat-bubble {
+  max-width: min(78%, 620px);
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: white;
+  color: #1f2937;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  box-shadow: 0 4px 12px rgba(41, 142, 211, 0.10);
+}
+
+.chat-row.assistant .chat-bubble {
+  border-bottom-left-radius: 5px;
+}
+
+.chat-row.user .chat-bubble {
+  border-bottom-right-radius: 5px;
+  background: #329fe8;
+  color: white;
+}
+
+.typing {
+  color: #64748b;
+}
+
+.chat-suggestions {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 92px;
+  z-index: 20;
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 7px 0;
+}
+
+.chat-suggestions button {
+  flex: 0 0 auto;
+  max-width: 260px;
+  border: 1px solid #a9d3ef;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #1d6897;
+  padding: 9px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chat-error {
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+.chat-form {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid #cbdff0;
+  background: rgba(255, 255, 255, 0.97);
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 1px solid #bad4e6;
+  border-radius: 23px;
+  padding: 0 16px;
+  background: white;
+  color: #1f2937;
+  outline: none;
+  user-select: text;
+}
+
+.chat-form input:focus {
+  border-color: #329fe8;
+  box-shadow: 0 0 0 3px rgba(50, 159, 232, 0.12);
+}
+
+.chat-form button {
+  height: 46px;
+  border: none;
+  border-radius: 23px;
+  padding: 0 17px;
+  background: #329fe8;
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.chat-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.voice-button {
+  flex: 0 0 46px;
+  height: 46px;
+  border: 1px solid #bad4e6;
+  border-radius: 50%;
+  background: white;
+  color: #1d6897;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.voice-button.listening {
+  border-color: #ef4444;
+  background: #fee2e2;
+  color: #dc2626;
+  animation: voice-pulse 1.2s ease-in-out infinite;
+}
+
+.voice-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes voice-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.28); }
+  50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
