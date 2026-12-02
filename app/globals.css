@@ -455,7 +455,7 @@ a {
 .chat-page {
   min-height: 100vh;
   background: #edf7ff;
-  padding: 68px 12px 188px;
+  padding: 128px 12px 188px;
   user-select: text;
 }
 
@@ -499,31 +499,52 @@ a {
 }
 
 .character-select {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  height: 58px;
   display: flex;
+  align-items: center;
   gap: 8px;
-  overflow-x: auto;
-  padding: 4px 0 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #cbdff0;
+  background: rgba(237, 247, 255, 0.97);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-.character-chip {
+.character-options {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.character-options::-webkit-scrollbar {
+  display: none;
+}
+
+.chat-reset-button {
   flex: 0 0 auto;
-  border: 1px solid #b8daf2;
+  height: 38px;
+  border: 1px solid #efb0b0;
   border-radius: 999px;
-  padding: 8px 12px;
+  padding: 0 10px;
   background: white;
-  color: #1e5f8f;
-  font-weight: 700;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.character-chip span {
-  margin-right: 5px;
-}
-
-.character-chip.active {
-  border-color: #329fe8;
-  background: #329fe8;
-  color: white;
+.chat-reset-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .chat-messages {

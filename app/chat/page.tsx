@@ -39,11 +39,23 @@ const CHARACTERS = {
 type CharacterName = keyof typeof CHARACTERS;
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+type ConversationStore = Record<CharacterName, ChatMessage[]>;
+
+const CHAT_STORAGE_KEY = "sakai-tourism-chat-v1";
+
+const createInitialConversations = (): ConversationStore => ({
+	千利休: [{ role: "assistant", content: CHARACTERS["千利休"].greeting }],
+	与謝野晶子: [{ role: "assistant", content: CHARACTERS["与謝野晶子"].greeting }],
+	イルカ: [{ role: "assistant", content: CHARACTERS["イルカ"].greeting }],
+});
+
 export default function ChatPage() {
 	const [character, setCharacter] = useState<CharacterName>("千利休");
-	const [messages, setMessages] = useState<ChatMessage[]>([
-		{ role: "assistant", content: CHARACTERS["千利休"].greeting },
-	]);
+	const [conversations, setConversations] = useState<ConversationStore>(
+		createInitialConversations,
+	);
+	const [hydrated, setHydrated] = useState(false);
+	const messages = conversations[character];
 	const [input, setInput] = useState("");
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
@@ -58,7 +70,6 @@ export default function ChatPage() {
 
 	const changeCharacter = (name: CharacterName) => {
 		setCharacter(name);
-		setMessages([{ role: "assistant", content: CHARACTERS[name].greeting }]);
 		setError("");
 	};
 
@@ -67,7 +78,7 @@ export default function ChatPage() {
 		if (!content || loading) return;
 
 		const nextMessages: ChatMessage[] = [...messages, { role: "user", content }];
-		setMessages(nextMessages);
+		setConversations((prev) => ({ ...prev, [character]: nextMessages }));
 		setInput("");
 		setLoading(true);
 		setError("");
@@ -87,10 +98,13 @@ export default function ChatPage() {
 				throw new Error("AIから返信がありませんでした。");
 			}
 
-			setMessages((current) => [
+			setConversations((current) => ({
 				...current,
-				{ role: "assistant", content: data.reply as string },
-			]);
+				[character]: [
+					...current[character],
+					{ role: "assistant", content: data.reply as string },
+				],
+			}));
 		} catch (caughtError) {
 			setError(
 				caughtError instanceof Error
@@ -179,6 +193,69 @@ export default function ChatPage() {
 		return () => recognitionRef.current?.stop();
 	}, []);
 
+	useEffect(() => {
+		queueMicrotask(() => {
+			try {
+				const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+				if (!raw) {
+					setHydrated(true);
+					return;
+				}
+
+				const stored = JSON.parse(raw) as {
+					character?: CharacterName;
+					conversations?: Partial<ConversationStore>;
+				};
+				const initial = createInitialConversations();
+				const restored: ConversationStore = {
+					千利休: stored.conversations?.千利休 || initial.千利休,
+					与謝野晶子: stored.conversations?.与謝野晶子 || initial.与謝野晶子,
+					イルカ: stored.conversations?.イルカ || initial.イルカ,
+				};
+
+				setConversations(restored);
+				if (
+					stored.character === "千利休" ||
+					stored.character === "与謝野晶子" ||
+					stored.character === "イルカ"
+				) {
+					setCharacter(stored.character);
+				}
+			} catch {
+				localStorage.removeItem(CHAT_STORAGE_KEY);
+			} finally {
+				setHydrated(true);
+			}
+		});
+	}, []);
+
+	useEffect(() => {
+		if (!hydrated) return;
+
+		localStorage.setItem(
+			CHAT_STORAGE_KEY,
+			JSON.stringify({ character, conversations }),
+		);
+	}, [character, conversations, hydrated]);
+
+	const resetConversation = () => {
+		const confirmed = window.confirm(
+			`${character}との会話をリセットしますか？`,
+		);
+		if (!confirmed) return;
+
+		recognitionRef.current?.stop();
+		setListening(false);
+		setInput("");
+		setError("");
+		setConversations((current) => ({
+			...current,
+			[character]: [
+				{ role: "assistant", content: CHARACTERS[character].greeting },
+			],
+		}));
+	};
+
 	return (
 		<main className="chat-page">
 			<header className="chat-header">
@@ -190,17 +267,27 @@ export default function ChatPage() {
 			</header>
 
 			<section className="character-select" aria-label="キャラクター選択">
-				{(Object.keys(CHARACTERS) as CharacterName[]).map((name) => (
-					<button
-						type="button"
-						key={name}
-						className={character === name ? "character-chip active" : "character-chip"}
-						onClick={() => changeCharacter(name)}
-					>
-						<span>{CHARACTERS[name].icon}</span>
-						{name}
-					</button>
-				))}
+				<div className="character-options">
+					{(Object.keys(CHARACTERS) as CharacterName[]).map((name) => (
+						<button
+							type="button"
+							key={name}
+							className={character === name ? "character-chip active" : "character-chip"}
+							onClick={() => changeCharacter(name)}
+						>
+							<span>{CHARACTERS[name].icon}</span>
+							{name}
+						</button>
+					))}
+				</div>
+				<button
+					type="button"
+					className="chat-reset-button"
+					onClick={resetConversation}
+					disabled={loading}
+				>
+					会話リセット
+				</button>
 			</section>
 
 			<section className="chat-messages" aria-live="polite">
@@ -254,7 +341,7 @@ export default function ChatPage() {
 					onClick={startListening}
 					disabled={loading}
 				>
-					{listening ? "■" : "🎤"}
+					{listening ? "■" : "🎙"}
 				</button>
 				<button type="submit" disabled={loading || !input.trim()}>
 					送信

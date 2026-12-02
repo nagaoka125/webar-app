@@ -2,8 +2,6 @@ import React from "react"
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Footer from "./components/fotter";
-import Header from "./components/header";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
