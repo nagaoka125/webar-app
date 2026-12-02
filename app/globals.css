@@ -933,3 +933,31 @@ a-scene canvas {
 .spot-detail p {
   margin: 6px 0;
 }
+
+.character-chip {
+  flex: 0 0 auto;
+  min-height: 38px;
+  border: 2px solid #77b7df;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: #ffffff;
+  color: #1d6897;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(41, 142, 211, 0.08);
+  cursor: pointer;
+}
+
+.character-chip span {
+  margin-right: 5px;
+}
+
+.character-chip.active {
+  border-color: #176fa8;
+  background: #329fe8;
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(50, 159, 232, 0.18);
+}
+
+.character-chip:active {
+  transform: scale(0.97);
+}

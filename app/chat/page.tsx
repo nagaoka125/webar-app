@@ -64,9 +64,11 @@ export default function ChatPage() {
 	const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 	const voiceBaseInputRef = useRef("");
 
-	useEffect(() => {
-		bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-	}, [messages, loading]);
+	const scrollToBottom = () => {
+		window.requestAnimationFrame(() => {
+			bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+		});
+	};
 
 	const changeCharacter = (name: CharacterName) => {
 		setCharacter(name);
@@ -79,6 +81,8 @@ export default function ChatPage() {
 
 		const nextMessages: ChatMessage[] = [...messages, { role: "user", content }];
 		setConversations((prev) => ({ ...prev, [character]: nextMessages }));
+		scrollToBottom();
+
 		setInput("");
 		setLoading(true);
 		setError("");
@@ -105,6 +109,7 @@ export default function ChatPage() {
 					{ role: "assistant", content: data.reply as string },
 				],
 			}));
+			scrollToBottom();
 		} catch (caughtError) {
 			setError(
 				caughtError instanceof Error
