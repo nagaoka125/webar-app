@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import CameraButton from "../components/CameraButton";
 import {
   STAMPS,
@@ -75,17 +74,13 @@ export default function StampPage() {
 
   return (
     <main style={styles.page}>
-      <header style={styles.header}>
-        <Link href="/" style={styles.backLink}>
-          ← メインページへ戻る
-        </Link>
-
+      <section style={styles.header}>
         <h1 style={styles.title}>スタンプ帳</h1>
 
         <p style={styles.subtitle}>
           ARで見つけたスタンプを集めよう！
         </p>
-      </header>
+      </section>
 
       <section style={styles.progressCard}>
         <p style={styles.progressLabel}>スタンプ収集状況</p>

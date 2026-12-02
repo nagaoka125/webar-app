@@ -58,6 +58,11 @@ a {
   box-shadow: 0 2px 8px var(--shadow);
 }
 
+.header-title {
+  color: inherit;
+  text-decoration: none;
+}
+
 .header-title h1 {
   color: var(--text-white);
   font-size: 20px;
@@ -960,4 +965,34 @@ a-scene canvas {
 
 .character-chip:active {
   transform: scale(0.97);
+}
+
+.assistant-bubble-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: min(78%, 620px);
+  gap: 6px;
+}
+
+.assistant-bubble-wrap .chat-bubble {
+  max-width: 100%;
+}
+
+.tts-button {
+  height: 30px;
+  border: 1px solid #77b7df;
+  border-radius: 999px;
+  padding: 0 9px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #1d6897;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tts-button.playing {
+  border-color: #ef4444;
+  background: #fee2e2;
+  color: #b91c1c;
 }

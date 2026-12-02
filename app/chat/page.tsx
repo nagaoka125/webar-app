@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 const CHARACTERS = {
@@ -60,9 +59,12 @@ export default function ChatPage() {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
 	const [listening, setListening] = useState(false);
+	const [speakingKey, setSpeakingKey] = useState<string | null>(null);
 	const bottomRef = useRef<HTMLDivElement>(null);
 	const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 	const voiceBaseInputRef = useRef("");
+	const audioRef = useRef<HTMLAudioElement | null>(null);
+	const audioUrlRef = useRef<string | null>(null);
 
 	const scrollToBottom = () => {
 		window.requestAnimationFrame(() => {
@@ -71,6 +73,7 @@ export default function ChatPage() {
 	};
 
 	const changeCharacter = (name: CharacterName) => {
+		stopSpeech();
 		setCharacter(name);
 		setError("");
 	};
@@ -195,7 +198,13 @@ export default function ChatPage() {
 	};
 
 	useEffect(() => {
-		return () => recognitionRef.current?.stop();
+		return () => {
+			recognitionRef.current?.stop();
+			audioRef.current?.pause();
+			if (audioUrlRef.current) {
+				URL.revokeObjectURL(audioUrlRef.current);
+			}
+		};
 	}, []);
 
 	useEffect(() => {
@@ -250,6 +259,7 @@ export default function ChatPage() {
 		if (!confirmed) return;
 
 		recognitionRef.current?.stop();
+		stopSpeech();
 		setListening(false);
 		setInput("");
 		setError("");
@@ -261,16 +271,64 @@ export default function ChatPage() {
 		}));
 	};
 
+	const stopSpeech = () => {
+		if (audioRef.current) {
+			audioRef.current.pause();
+			audioRef.current.currentTime = 0;
+			audioRef.current = null;
+		}
+		if (audioUrlRef.current) {
+			URL.revokeObjectURL(audioUrlRef.current);
+			audioUrlRef.current = null;
+		}
+		setSpeakingKey(null);
+	};
+
+	const playSpeech = async (text: string, key: string) => {
+		if (speakingKey === key) {
+			stopSpeech();
+			return;
+		}
+
+		stopSpeech();
+		setSpeakingKey(key);
+
+		try {
+			const response = await fetch("/api/tts", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ character, text }),
+			});
+
+			if (!response.ok) {
+				const data = (await response.json()) as { error?: string };
+				throw new Error(data.error || "音声を生成できませんでした。");
+			}
+
+			const blob = await response.blob();
+			const url = URL.createObjectURL(blob);
+			audioUrlRef.current = url;
+
+			const audio = new Audio(url);
+			audioRef.current = audio;
+			audio.onended = stopSpeech;
+			audio.onerror = () => {
+				setError("音声を再生できませんでした。");
+				stopSpeech();
+			};
+			await audio.play();
+		} catch (caughtError) {
+			setError(
+				caughtError instanceof Error
+					? caughtError.message
+					: "音声を再生できませんでした。",
+			);
+			stopSpeech();
+		}
+	};
+
 	return (
 		<main className="chat-page">
-			<header className="chat-header">
-				<Link href="/" className="chat-back" aria-label="ホームへ戻る">←</Link>
-				<div>
-					<h1>堺観光 AIチャット</h1>
-					<span>Sakai Tourism AI Guide</span>
-				</div>
-			</header>
-
 			<section className="character-select" aria-label="キャラクター選択">
 				<div className="character-options">
 					{(Object.keys(CHARACTERS) as CharacterName[]).map((name) => (
@@ -296,14 +354,31 @@ export default function ChatPage() {
 			</section>
 
 			<section className="chat-messages" aria-live="polite">
-				{messages.map((message, index) => (
-					<div key={`${message.role}-${index}`} className={`chat-row ${message.role}`}>
-						{message.role === "assistant" && (
-							<span className="chat-avatar">{CHARACTERS[character].icon}</span>
-						)}
-						<div className="chat-bubble">{message.content}</div>
-					</div>
-				))}
+				{messages.map((message, index) => {
+					const speechKey = `${character}-${index}`;
+					return (
+						<div key={speechKey} className={`chat-row ${message.role}`}>
+							{message.role === "assistant" && (
+								<span className="chat-avatar">{CHARACTERS[character].icon}</span>
+							)}
+							{message.role === "assistant" ? (
+								<div className="assistant-bubble-wrap">
+									<div className="chat-bubble">{message.content}</div>
+									<button
+										type="button"
+										className={speakingKey === speechKey ? "tts-button playing" : "tts-button"}
+										onClick={() => void playSpeech(message.content, speechKey)}
+										aria-label={speakingKey === speechKey ? "読み上げを停止" : "読み上げる"}
+									>
+										{speakingKey === speechKey ? "■ 停止" : "🔊 読み上げ"}
+									</button>
+								</div>
+							) : (
+								<div className="chat-bubble">{message.content}</div>
+							)}
+						</div>
+					);
+				})}
 
 				{loading && (
 					<div className="chat-row assistant">

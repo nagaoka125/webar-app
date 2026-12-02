@@ -59,12 +59,10 @@ const contactCards = [
 
 export default function Home() {
 	const router = useRouter();
-	const [menuOpen, setMenuOpen] = useState(false);
 	const [currentSlide, setCurrentSlide] = useState(0);
 
 	const routeStamp = () => router.push("/stamp");
 	const routeMap = () => router.push("/map");
-	const closeMenu = () => setMenuOpen(false);
 
 	useEffect(() => {
 		const intervalId = window.setInterval(() => {
@@ -84,66 +82,6 @@ export default function Home() {
 
 	return (
 		<main className="home-page">
-			<header className="app-header">
-				<div className="header-title">
-					<h1>堺観光ARアプリ</h1>
-					<span>Sakai Tourism AR App</span>
-				</div>
-
-				<button
-					type="button"
-					className="hamburger-btn"
-					aria-label="メニューを開く"
-					onClick={() => setMenuOpen(true)}
-				>
-					<span className="bar" />
-					<span className="bar" />
-					<span className="bar" />
-				</button>
-			</header>
-
-			<div
-				className={`drawer-overlay ${menuOpen ? "active" : ""}`}
-				onClick={closeMenu}
-			/>
-
-			<nav
-				className={`drawer-menu ${menuOpen ? "active" : ""}`}
-				aria-label="メニュー"
-			>
-				<button
-					type="button"
-					className="close-btn"
-					aria-label="メニューを閉じる"
-					onClick={closeMenu}
-				>
-					✕
-				</button>
-
-				<ul className="drawer-nav-list">
-					<li>
-						<Link href="/webar?autostart=1" onClick={closeMenu}>
-							カメラ起動
-						</Link>
-					</li>
-					<li>
-						<Link href="/stamp" onClick={closeMenu}>
-							スタンプ帳
-						</Link>
-					</li>
-					<li>
-						<Link href="/map" onClick={closeMenu}>
-							マップ
-						</Link>
-					</li>
-					<li>
-						<Link href="/chat" onClick={closeMenu}>
-							AIチャット
-						</Link>
-					</li>
-				</ul>
-			</nav>
-
 			<section
 				className="hero-slider-section"
 				aria-label="観光地スライダー"
