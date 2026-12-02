@@ -1,8 +1,5 @@
 import OpenAI from "openai";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 type ChatMessage = {
 	role: "user" | "assistant";
 	content: string;
