@@ -49,7 +49,13 @@ const createInitialConversations = (): ConversationStore => ({
 });
 
 export default function ChatPage() {
-	const [character, setCharacter] = useState<CharacterName>("千利休");
+	const [character, setCharacter] = useState<CharacterName>(() => {
+		if (typeof window === "undefined") return "千利休";
+		const queryCharacter = new URLSearchParams(window.location.search).get("character");
+		return queryCharacter && queryCharacter in CHARACTERS
+			? queryCharacter as CharacterName
+			: "千利休";
+	});
 	const [conversations, setConversations] = useState<ConversationStore>(
 		createInitialConversations,
 	);

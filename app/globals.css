@@ -996,3 +996,258 @@ a-scene canvas {
   background: #fee2e2;
   color: #b91c1c;
 }
+
+.collection-page {
+  min-height: calc(100vh - 150px);
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px 16px 30px;
+}
+
+.collection-heading {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.collection-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 10px;
+}
+
+.collection-big-card {
+  width: 100%;
+  min-height: 155px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  color: #111;
+  text-decoration: none;
+}
+
+.collection-icon {
+  width: 105px;
+  height: 105px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stamp-icon {
+  border: 3px solid #e61c1c;
+  border-radius: 50%;
+  width: 96px;
+  height: 96px;
+  color: #e61c1c;
+  font-size: 54px;
+}
+
+.character-icon {
+  background: #edf7fd;
+  border: 1px solid #d1e9f7;
+  border-radius: 12px;
+  font-size: 54px;
+}
+
+.collection-card-text {
+  flex: 1;
+  text-align: center;
+  padding-left: 10px;
+}
+
+.collection-card-text strong {
+  display: block;
+  font-size: 30px;
+  letter-spacing: 1px;
+}
+
+.collection-card-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.character-guide-page {
+  min-height: calc(100vh - 150px);
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px 16px 30px;
+}
+
+.character-guide-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.character-guide-heading h1 {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.character-guide-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: #329fe8;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.character-back {
+  order: 2;
+  border: 2px solid #329fe8;
+  border-radius: 999px;
+  color: #329fe8;
+  background: #fff;
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.character-guide-intro {
+  margin: 0 0 14px;
+  color: #5a6670;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.character-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.character-guide-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.character-card-top {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+
+.character-left-column {
+  width: 42%;
+  max-width: 160px;
+  flex-shrink: 0;
+}
+
+.character-image-box {
+  width: 100%;
+  height: 160px;
+  background: #f4f4f4;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 72px;
+}
+
+.character-image-box.locked {
+  background: #ccc;
+  border: none;
+  color: #111;
+  font-size: 72px;
+}
+
+.character-location {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.character-location small {
+  display: block;
+  color: #329fe8;
+  font-size: 11px;
+}
+
+.character-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.character-name-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.character-name-row h2 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.character-status {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #e3e3e3;
+  color: #666;
+  padding: 4px 7px;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.character-status.unlocked {
+  background: #dff0d7;
+  color: #47723a;
+}
+
+.character-card-content p {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.character-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.character-action-button {
+  min-height: 48px;
+  border: none;
+  border-radius: 8px;
+  background: #4aa3eb;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.character-action-button small {
+  margin-top: 2px;
+  font-size: 9px;
+}
+
+.character-action-button.disabled {
+  background: #8c8c8c;
+  cursor: default;
+}

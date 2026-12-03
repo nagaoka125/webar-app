@@ -6,6 +6,7 @@ import {
   STAMPS,
   STAMP_STORAGE_KEY,
 } from "@/lib/stamps";
+import Image from "next/image";
 
 export default function StampPage() {
   const [ownedStamps, setOwnedStamps] = useState<string[]>(() => {
@@ -145,9 +146,11 @@ export default function StampPage() {
               >
                 <div style={styles.imageArea}>
                   {owned ? (
-                    <img
+                    <Image
                       src={stamp.image}
                       alt={stamp.name}
+                      width={300}
+                      height={300}
                       style={styles.stampImage}
                     />
                   ) : (
@@ -220,9 +223,11 @@ export default function StampPage() {
 
             <div style={styles.detailImageArea}>
               {selectedStampOwned ? (
-                <img
+                <Image
                   src={selectedStamp.image}
                   alt={selectedStamp.name}
+                  width={300}
+                  height={300}
                   style={styles.detailImage}
                 />
               ) : (
@@ -307,7 +312,7 @@ const styles: Record<string, React.CSSProperties> = {
   page: {
     minHeight: "100vh",
     padding: "24px 16px 40px",
-    background: "#f7f5ef",
+    background: "#dcf2ff",
     color: "#282820",
     fontFamily:
       '-apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif',
@@ -390,7 +395,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   grid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
     gap: 14,
     maxWidth: 720,
     margin: "0 auto",

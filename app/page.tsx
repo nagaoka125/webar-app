@@ -61,7 +61,7 @@ export default function Home() {
 	const router = useRouter();
 	const [currentSlide, setCurrentSlide] = useState(0);
 
-	const routeStamp = () => router.push("/stamp");
+	const routeStamp = () => router.push("/collection");
 	const routeMap = () => router.push("/map");
 
 	useEffect(() => {
@@ -192,6 +192,7 @@ export default function Home() {
 
 				<div className="nav-center-camera-wrapper">
 					<CameraButton className="nav-center-camera" />
+					<span className="nav-center-label">AR</span>
 				</div>
 
 				<button
@@ -210,8 +211,8 @@ export default function Home() {
 						<path d="M8 6h8M8 10h8M8 14h8" />
 					</svg>
 					<div className="nav-label-box">
-						<span className="nav-label-ja">スタンプ</span>
-						<span className="nav-label-en">Stamp</span>
+						<span className="nav-label-ja">図鑑</span>
+						<span className="nav-label-en">Collection</span>
 					</div>
 				</button>
 			</nav>

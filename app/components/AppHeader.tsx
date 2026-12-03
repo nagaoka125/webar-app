@@ -65,6 +65,9 @@ export default function AppHeader() {
           <li>
             <Link href="/chat" onClick={closeMenu}>AIチャット</Link>
           </li>
+          <li>
+            <Link href="/collection" onClick={closeMenu}>図鑑・コレクション</Link>
+          </li>
         </ul>
       </nav>
     </>
