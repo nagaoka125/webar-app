@@ -2,6 +2,7 @@ import React from "react"
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import AppHeader from "./components/AppHeader";
+import AppFooter from "./components/AppFooter";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         <AppHeader />
         {children}
+        <AppFooter />
       </body>
     </html>
   )

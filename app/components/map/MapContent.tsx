@@ -12,8 +12,8 @@ import {
 
 import { useEffect } from "react";
 import L from "leaflet";
-import { STAMPS } from "@/lib/stamps";
-import type { Stamp } from "@/lib/stamps";
+import { stampSpots } from "@/lib/spots";
+import type { StampSpot } from "@/lib/spots";
 
 const createSpotIcon = (image: string, collected: boolean) =>
   L.divIcon({
@@ -28,10 +28,10 @@ const createSpotIcon = (image: string, collected: boolean) =>
 type Props = {
   collectedIds: string[];
   position: [number, number] | null;
-  selectedSpot: Stamp | null;
+  selectedSpot: StampSpot | null;
   showRoute: boolean;
   routeCoordinates: [number, number][] | null;
-  onSelectSpot: (spot: Stamp) => void;
+  onSelectSpot: (spot: StampSpot) => void;
 };
 
 function MapController({
@@ -41,7 +41,7 @@ function MapController({
   routeCoordinates,
 }: {
   position: [number, number] | null;
-  selectedSpot: Stamp | null;
+  selectedSpot: StampSpot | null;
   showRoute: boolean;
   routeCoordinates: [number, number][] | null;
 }) {
@@ -128,23 +128,25 @@ export default function MapContent({
       )}
 
       {/*
-        STAMPSの全スポットを表示
+        全スポットを表示
       */}
-      {STAMPS.map((stamp) => {
-        const collected = collectedIds.includes(stamp.stampId);
+      {stampSpots.map((spot) => {
+        const collected = spot.stampId
+          ? collectedIds.includes(spot.stampId)
+          : false;
 
         return (
           <Marker
-            key={stamp.stampId}
-            position={[stamp.latitude, stamp.longitude]}
-            icon={createSpotIcon(stamp.image, collected)}
+            key={spot.id}
+            position={[spot.latitude, spot.longitude]}
+            icon={createSpotIcon(spot.image, collected)}
             eventHandlers={{
-              click: () => onSelectSpot(stamp),
+              click: () => onSelectSpot(spot),
             }}
           >
             <Popup>
-              <strong>{stamp.label}</strong>
-              <p>{collected ? "✓ 獲得済み" : "★ 未獲得"}</p>
+              <strong>{spot.name}</strong>
+              <p>{spot.stampId ? (collected ? "✓ 獲得済み" : "★ 未獲得") : "スポット"}</p>
             </Popup>
           </Marker>
         );

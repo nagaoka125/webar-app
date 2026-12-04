@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import CameraButton from "./components/CameraButton";
 
 const heroSlides = [
 	{
@@ -58,11 +56,7 @@ const contactCards = [
 ];
 
 export default function Home() {
-	const router = useRouter();
 	const [currentSlide, setCurrentSlide] = useState(0);
-
-	const routeStamp = () => router.push("/collection");
-	const routeMap = () => router.push("/map");
 
 	useEffect(() => {
 		const intervalId = window.setInterval(() => {
@@ -167,55 +161,6 @@ export default function Home() {
 				</section>
 			</main>
 
-			<nav className="bottom-nav" aria-label="下部ナビゲーション">
-				<button
-					type="button"
-					className="bottom-nav-btn nav-left"
-					onClick={routeMap}
-				>
-					<svg
-						className="nav-icon"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="2.5"
-					>
-						<path d="M3 9.5L12 4l9 5.5v9.5L12 20l-9-5.5v-5z" />
-						<path d="M12 4v16" />
-						<path d="M3 9.5l9 5.5 9-5.5" />
-					</svg>
-					<div className="nav-label-box">
-						<span className="nav-label-ja">マップ</span>
-						<span className="nav-label-en">Map</span>
-					</div>
-				</button>
-
-				<div className="nav-center-camera-wrapper">
-					<CameraButton className="nav-center-camera" />
-					<span className="nav-center-label">AR</span>
-				</div>
-
-				<button
-					type="button"
-					className="bottom-nav-btn nav-right"
-					onClick={routeStamp}
-				>
-					<svg
-					className="nav-icon"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="2.5"
-					>
-						<rect x="4" y="2" width="16" height="20" rx="2" />
-						<path d="M8 6h8M8 10h8M8 14h8" />
-					</svg>
-					<div className="nav-label-box">
-						<span className="nav-label-ja">図鑑</span>
-						<span className="nav-label-en">Collection</span>
-					</div>
-				</button>
-			</nav>
 		</main>
 	);
 }

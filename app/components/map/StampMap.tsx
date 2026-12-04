@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
 import { STAMPS } from "@/lib/stamps";
-import type { Stamp } from "@/lib/stamps";
+import type { StampSpot } from "@/lib/spots";
 import { useCollectedStamps } from "@/hooks/useCollectedStamps";
 
 const MapContent = dynamic(
@@ -17,7 +17,7 @@ const MapContent = dynamic(
 type TravelMode = "walk" | "bike";
 
 type RoutePreview = {
-  spot: Stamp;
+  spot: StampSpot;
   distanceMeters: number;
   durationMinutes: number;
   isLoading?: boolean;
@@ -161,7 +161,7 @@ export default function StampMap() {
     useState<[number, number] | null>(null);
 
   const [selectedSpot, setSelectedSpot] =
-    useState<Stamp | null>(null);
+    useState<StampSpot | null>(null);
 
   const [routePreview, setRoutePreview] =
     useState<RoutePreview | null>(null);
@@ -226,7 +226,7 @@ export default function StampMap() {
     );
   };
 
-  const prepareRoutePreview = async (spot: Stamp, mode: TravelMode=travelMode) => {
+  const prepareRoutePreview = async (spot: StampSpot, mode: TravelMode=travelMode) => {
     if (!position) {
       alert("現在地が取得できていないため、経路を表示できません。");
       return;
@@ -274,7 +274,7 @@ export default function StampMap() {
         distanceMeters: fallbackDistance,
         durationMinutes: Math.max(
           1,
-          Math.round(fallbackDistance / (travelMode === "bike" ? 180 : 80))
+          Math.round(fallbackDistance / (mode === "bike" ? 180 : 80))
         ),
       });
       setDisplayedRoute({
@@ -307,7 +307,7 @@ export default function StampMap() {
     setDisplayedRoute(null);
   };
 
-  const openGoogleMapsRoute = (spot: Stamp) => {
+  const openGoogleMapsRoute = (spot: StampSpot) => {
     const origin = position
       ? `&origin=${position[0]},${position[1]}`
       : "";
@@ -371,7 +371,7 @@ export default function StampMap() {
 
             <div className="route-confirm-content">
               <p className="route-confirm-label">
-                {routePreview.spot.label}
+                {routePreview.spot.name}
               </p>
 
               <div className="route-mode-select-wrap">
@@ -438,7 +438,7 @@ export default function StampMap() {
             ×
           </button>
 
-          <h3>{selectedSpot.label}</h3>
+          <h3>{selectedSpot.name}</h3>
 
           <p>{selectedSpot.description}</p>
 
@@ -456,9 +456,11 @@ export default function StampMap() {
           )}
 
           <p>
-            {collectedIds.includes(selectedSpot.stampId)
+            {selectedSpot.stampId && collectedIds.includes(selectedSpot.stampId)
               ? "✓ スタンプ獲得済み"
-              : "★ スタンプ未獲得"}
+              : selectedSpot.stampId
+                ? "★ スタンプ未獲得"
+                : "スタンプ対象外のスポット"}
           </p>
 
           <button

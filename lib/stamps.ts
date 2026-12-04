@@ -7,8 +7,6 @@ export type Stamp = {
   label: string;
   targetSrc: string;
   modelSrc: string;
-  latitude: number;
-  longitude: number;
 };
 
 export const STAMPS: Stamp[] = [
@@ -21,8 +19,6 @@ export const STAMPS: Stamp[] = [
     label: "ターゲット 1",
     targetSrc: "/assets/targets/targets.mind",
     modelSrc: "/assets/models/model.glb",
-    latitude: 34.7008, 
-    longitude: 135.4935,
   },
   {
     id: "stamp-02",
@@ -33,8 +29,6 @@ export const STAMPS: Stamp[] = [
     label: "ターゲット 2",
     targetSrc: "/assets/targets/targets02.mind",
     modelSrc: "/assets/models/model02.glb",
-    latitude: 34.7040, 
-    longitude: 135.4970,
   },
   {
     id: "stamp-03",
@@ -45,44 +39,36 @@ export const STAMPS: Stamp[] = [
     label: "ターゲット 3",
     targetSrc: "/assets/targets/targets03.mind",
     modelSrc: "/assets/models/model03.glb",
-    latitude: 34.7025, 
-    longitude: 135.4959,
   },
   {
     id: "stamp-04",
     name: "スタンプ 4",
-    image: "/assets/sakai_image/tsubocha.png",
+    image: "/assets/stamps/stamp-04.jpg",
     description: "4つ目の記念スタンプ",
     stampId: "stamp-04",
     label: "ターゲット 4",
-    targetSrc: "/assets/targets/targets.mind",
-    modelSrc: "/assets/models/model.glb",
-    latitude: 34.7060,
-    longitude: 135.5010,
+    targetSrc: "/assets/targets/targets04.mind",
+    modelSrc: "/assets/models/model04.glb",
   },
   {
     id: "stamp-05",
     name: "スタンプ 5",
-    image: "/assets/sakai_image/sakaitodai.jpg",
+    image: "/assets/stamps/stamp-05.jpg",
     description: "5つ目の記念スタンプ",
     stampId: "stamp-05",
     label: "ターゲット 5",
-    targetSrc: "/assets/targets/targets02.mind",
-    modelSrc: "/assets/models/model02.glb",
-    latitude: 34.6970,
-    longitude: 135.4990,
+    targetSrc: "/assets/targets/targets05.mind",
+    modelSrc: "/assets/models/model05.glb",
   },
   {
     id: "stamp-06",
     name: "スタンプ 6",
-    image: "/assets/sakai_image/sakaidenshokan.png",
+    image: "/assets/stamps/stamp-06.jpg",
     description: "6つ目の記念スタンプ",
     stampId: "stamp-06",
     label: "ターゲット 6",
-    targetSrc: "/assets/targets/targets03.mind",
-    modelSrc: "/assets/models/model03.glb",
-    latitude: 34.7080,
-    longitude: 135.5070,
+    targetSrc: "/assets/targets/targets06.mind",
+    modelSrc: "/assets/models/model06.glb",
   },
 ];
 

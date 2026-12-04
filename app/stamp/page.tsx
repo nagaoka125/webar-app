@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import CameraButton from "../components/CameraButton";
 import {
   STAMPS,
   STAMP_STORAGE_KEY,
@@ -125,8 +124,6 @@ export default function StampPage() {
       </section>
 
       <footer className="stamp-book-footer">
-        <CameraButton />
-
         <button
           type="button"
           onClick={() => setShowResetConfirm(true)}
