@@ -167,6 +167,11 @@ export default function StampMap() {
     useState<RoutePreview | null>(null);
 
   const [showRoute, setShowRoute] = useState(false);
+  const [displayedRoute, setDisplayedRoute] = useState<{
+    distanceMeters: number;
+    durationMinutes: number;
+    mode: TravelMode;
+  } | null>(null);
   const [routeCoordinates, setRouteCoordinates] =
     useState<[number, number][] | null>(null);
   const [travelMode, setTravelMode] =
@@ -251,6 +256,11 @@ export default function StampMap() {
           Math.round(result.durationSeconds / 60)
         ),
       });
+      setDisplayedRoute({
+        distanceMeters: result.distanceMeters,
+        durationMinutes: Math.max(1, Math.round(result.durationSeconds / 60)),
+        mode,
+      });
       setRouteCoordinates(result.coordinates);
     } catch (error) {
       console.error(error);
@@ -266,6 +276,14 @@ export default function StampMap() {
           1,
           Math.round(fallbackDistance / (travelMode === "bike" ? 180 : 80))
         ),
+      });
+      setDisplayedRoute({
+        distanceMeters: fallbackDistance,
+        durationMinutes: Math.max(
+          1,
+          Math.round(fallbackDistance / (mode === "bike" ? 180 : 80))
+        ),
+        mode,
       });
       setRouteCoordinates([
         position,
@@ -286,6 +304,7 @@ export default function StampMap() {
     setShowRoute(false);
     setSelectedSpot(null);
     setRouteCoordinates(null);
+    setDisplayedRoute(null);
   };
 
   const openGoogleMapsRoute = (spot: Stamp) => {
@@ -422,6 +441,19 @@ export default function StampMap() {
           <h3>{selectedSpot.label}</h3>
 
           <p>{selectedSpot.description}</p>
+
+          {showRoute && displayedRoute && (
+            <div className="displayed-route-summary" aria-live="polite">
+              <div className="route-stat-row">
+                <span>距離</span>
+                <strong>{formatDistance(displayedRoute.distanceMeters)}</strong>
+              </div>
+              <div className="route-stat-row">
+                <span>{getModeLabel(displayedRoute.mode)}時間</span>
+                <strong>{formatDuration(displayedRoute.durationMinutes)}</strong>
+              </div>
+            </div>
+          )}
 
           <p>
             {collectedIds.includes(selectedSpot.stampId)

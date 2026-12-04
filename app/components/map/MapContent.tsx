@@ -15,21 +15,15 @@ import L from "leaflet";
 import { STAMPS } from "@/lib/stamps";
 import type { Stamp } from "@/lib/stamps";
 
-// 獲得済みマーカー
-const collectedIcon = L.divIcon({
-  className: "",
-  html: `<div class="marker-collected">✓</div>`,
-  iconSize: [38, 38],
-  iconAnchor: [19, 19],
-});
-
-// 未獲得マーカー
-const uncollectedIcon = L.divIcon({
-  className: "",
-  html: `<div class="marker-uncollected">★</div>`,
-  iconSize: [38, 38],
-  iconAnchor: [19, 19],
-});
+const createSpotIcon = (image: string, collected: boolean) =>
+  L.divIcon({
+    className: "spot-photo-marker",
+    html: `<span class="spot-photo-marker__frame"><img src="${image}" alt="" />${
+      collected ? '<span class="spot-photo-marker__collected">✓</span>' : ""
+    }</span>`,
+    iconSize: [48, 48],
+    iconAnchor: [24, 24],
+  });
 
 type Props = {
   collectedIds: string[];
@@ -143,7 +137,7 @@ export default function MapContent({
           <Marker
             key={stamp.stampId}
             position={[stamp.latitude, stamp.longitude]}
-            icon={collected ? collectedIcon : uncollectedIcon}
+            icon={createSpotIcon(stamp.image, collected)}
             eventHandlers={{
               click: () => onSelectSpot(stamp),
             }}

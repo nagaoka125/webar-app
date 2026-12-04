@@ -74,125 +74,63 @@ export default function StampPage() {
     selectedStamp !== null && ownedStamps.includes(selectedStamp.id);
 
   return (
-    <main style={styles.page}>
-      <section style={styles.header}>
-        <h1 style={styles.title}>スタンプ帳</h1>
-
-        <p style={styles.subtitle}>
-          ARで見つけたスタンプを集めよう！
-        </p>
-      </section>
-
-      <section style={styles.progressCard}>
-        <p style={styles.progressLabel}>スタンプ収集状況</p>
-
-        <p style={styles.count}>
-          {ownedCount}
-          <span style={styles.total}> / {totalCount}</span>
-        </p>
-
-        <div
-          style={styles.progressTrack}
-          role="progressbar"
-          aria-valuenow={progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label="スタンプ収集率"
-        >
-          <div
-            style={{
-              ...styles.progressFill,
-              width: `${progress}%`,
-            }}
-          />
+    <main className="stamp-book-page">
+      <div className="collection-header-row">
+        <div className="section-badge">
+          <span className="badge-ja">スタンプ帳</span>
+          <span className="badge-en">stamp book</span>
         </div>
+      </div>
 
-        <p style={styles.progressText}>
-          コンプリート率 {progress}%
-        </p>
+      <div className="stamp-progress-row" aria-label="スタンプ収集状況">
+        <strong>{ownedCount} / {totalCount}</strong>
+        <span>{progress}%</span>
+      </div>
 
-        {progress === 100 && totalCount > 0 && (
-          <p style={styles.completeMessage}>
-            🎉 全スタンプコンプリート！
-          </p>
-        )}
+      <section className="stamp-grid-6" aria-label="スタンプコレクション">
+        {Array.from({ length: 6 }, (_, index) => {
+          const stamp = STAMPS[index] ?? null;
+          const owned = stamp !== null && ownedStamps.includes(stamp.id);
+
+          return (
+            <button
+              key={stamp?.id ?? `stamp-empty-${index}`}
+              type="button"
+              className="stamp-slot-card"
+              onClick={() => stamp && setSelectedStampId(stamp.id)}
+              disabled={!stamp}
+              aria-label={stamp
+                ? (owned ? `${stamp.name}の詳細を表示` : "未獲得スタンプの詳細を表示")
+                : "未設定のスタンプ枠"}
+            >
+              <div className="stamp-circle-area">
+                {stamp && owned ? (
+                  <Image
+                    src={stamp.image}
+                    alt={stamp.name}
+                    width={115}
+                    height={115}
+                  />
+                ) : (
+                  <div className="stamp-dashed-circle" aria-hidden="true" />
+                )}
+              </div>
+
+              <div className="stamp-spot-name">
+                {stamp ? stamp.label : ""}
+              </div>
+            </button>
+          );
+        })}
       </section>
 
-      <section>
-        <h2 style={styles.sectionTitle}>コレクション</h2>
-
-        <p style={styles.hint}>
-          カードを押すとスタンプの詳細を確認できます。
-        </p>
-
-        <div style={styles.grid}>
-          {STAMPS.map((stamp) => {
-            const owned = ownedStamps.includes(stamp.id);
-
-            return (
-              <button
-                key={stamp.id}
-                type="button"
-                onClick={() => setSelectedStampId(stamp.id)}
-                style={{
-                  ...styles.stampCard,
-                  ...(owned ? {} : styles.lockedCard),
-                }}
-                aria-label={
-                  owned
-                    ? `${stamp.name}の詳細を表示`
-                    : "未獲得スタンプの詳細を表示"
-                }
-              >
-                <div style={styles.imageArea}>
-                  {owned ? (
-                    <Image
-                      src={stamp.image}
-                      alt={stamp.name}
-                      width={300}
-                      height={300}
-                      style={styles.stampImage}
-                    />
-                  ) : (
-                    <div style={styles.lockedImage} aria-hidden="true">
-                      ?
-                    </div>
-                  )}
-                </div>
-
-                <h3 style={styles.stampName}>
-                  {owned ? stamp.name : "？？？"}
-                </h3>
-
-                <p style={styles.stampDescription}>
-                  {owned
-                    ? stamp.description
-                    : "まだ獲得していません"}
-                </p>
-
-                <span
-                  style={{
-                    ...styles.badge,
-                    ...(owned ? styles.ownedBadge : styles.unownedBadge),
-                  }}
-                >
-                  {owned ? "獲得済み" : "未獲得"}
-                </span>
-
-                <span style={styles.detailHint}>タップして詳細を見る</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <footer style={styles.footer}>
+      <footer className="stamp-book-footer">
         <CameraButton />
 
         <button
           type="button"
           onClick={() => setShowResetConfirm(true)}
-          style={styles.resetButton}
+          className="stamp-reset-button"
           disabled={ownedCount === 0}
         >
           スタンプをリセット
