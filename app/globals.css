@@ -1407,3 +1407,49 @@ a-scene canvas {
   opacity: 0.45;
   cursor: default;
 }
+
+.webar-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 0;
+}
+
+.webar-controls {
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  right: 0;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid #d8eaf7;
+}
+
+.webar-controls button,
+.webar-stamp-button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 22px;
+  background: #329fe8;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.webar-controls button:disabled {
+  opacity: 0.5;
+}
+
+.webar-stamp-button {
+  position: fixed;
+  z-index: 101;
+  left: 50%;
+  bottom: calc(144px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}

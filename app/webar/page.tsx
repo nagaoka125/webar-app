@@ -54,6 +54,7 @@ export default function WebARPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [detectedStampId, setDetectedStampId] =
     useState<string | null>(null);
+  const [loadedStampId, setLoadedStampId] = useState<string | null>(null);
 
   const loadScript = useCallback((src: string): Promise<void> => {
     return new Promise((resolve, reject) => {
@@ -174,6 +175,7 @@ export default function WebARPage() {
         record.loaded = true;
 
         if (detectedIdRef.current === record.stampId) {
+          setLoadedStampId(record.stampId);
           setStatus(
             `${record.label}を認識しました。スタンプ獲得ボタンを押してください`
           );
@@ -224,6 +226,7 @@ export default function WebARPage() {
         setStatus("ARライブラリを読み込んでいます...");
         setErrorMessage("");
         setDetectedStampId(null);
+        setLoadedStampId(null);
         setIsReady(false);
         detectedIdRef.current = null;
         targetsRef.current.clear();
@@ -344,6 +347,7 @@ export default function WebARPage() {
             setErrorMessage("");
 
             if (record.loaded) {
+              setLoadedStampId(stamp.stampId);
               setStatus(
                 `${stamp.label}を認識しました。スタンプ獲得ボタンを押してください`
               );
@@ -358,6 +362,7 @@ export default function WebARPage() {
             if (detectedIdRef.current === stamp.stampId) {
               detectedIdRef.current = null;
               setDetectedStampId(null);
+              setLoadedStampId(null);
               setStatus("マーカーを探しています...");
               setErrorMessage("");
             }
@@ -445,7 +450,13 @@ export default function WebARPage() {
         updateVideoStyles();
 
         setIsReady(true);
-        setStatus("ARの準備完了。開始ボタンを押してください");
+        setStatus("カメラを起動しています...");
+        await system.start();
+        if (!cancelled) {
+          runningRef.current = true;
+          setIsRunning(true);
+          setStatus("カメラ起動完了。マーカーを映してください");
+        }
       } catch (error) {
         console.error("[AR] 初期化失敗:", error);
 
@@ -541,6 +552,7 @@ export default function WebARPage() {
       setIsRunning(false);
       detectedIdRef.current = null;
       setDetectedStampId(null);
+      setLoadedStampId(null);
       setStatus("ARを停止しました");
       setErrorMessage("");
     } catch (error) {
@@ -595,16 +607,12 @@ export default function WebARPage() {
 
   const activeTarget =
     STAMPS.find((stamp) => stamp.stampId === detectedStampId) ?? null;
+  const canGetStamp = Boolean(
+    detectedStampId && detectedStampId === loadedStampId && isRunning
+  );
 
   return (
-    <main
-      style={{
-        padding: 16,
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-      }}
-    >
+    <main className="webar-page">
       <h1>マーカー型 WebAR</h1>
 
       <p>
@@ -617,54 +625,11 @@ export default function WebARPage() {
         </p>
       )}
 
-      <div
-        style={{
-          display: "flex",
-          gap: 8,
-          flexWrap: "wrap",
-        }}
-      >
-        <button
-          type="button"
-          onClick={startAR}
-          disabled={!isReady || isRunning}
-          style={{
-            minHeight: 48,
-            padding: "12px 16px",
-            fontSize: 16,
-          }}
-        >
-          AR開始
+      {canGetStamp && (
+        <button type="button" className="webar-stamp-button" onClick={getStamp}>
+          {activeTarget?.label}のスタンプ獲得
         </button>
-
-        <button
-          type="button"
-          onClick={stopAR}
-          disabled={!isRunning}
-          style={{
-            minHeight: 48,
-            padding: "12px 16px",
-            fontSize: 16,
-          }}
-        >
-          AR停止
-        </button>
-
-        <button
-          type="button"
-          onClick={getStamp}
-          disabled={!detectedStampId || !isRunning}
-          style={{
-            minHeight: 48,
-            padding: "12px 16px",
-            fontSize: 16,
-          }}
-        >
-          {activeTarget
-            ? `${activeTarget.label}のスタンプ獲得`
-            : "スタンプ獲得"}
-        </button>
-      </div>
+      )}
 
       <p aria-live="polite">{status}</p>
 
@@ -686,12 +651,23 @@ export default function WebARPage() {
           width: "100%",
           height: "70vh",
           minHeight: 360,
+          marginBottom: 88,
           position: "relative",
           isolation: "isolate",
           overflow: "hidden",
           background: "#000",
         }}
       />
+
+      <div className="webar-controls">
+        <button
+          type="button"
+          onClick={isRunning ? stopAR : startAR}
+          disabled={!isReady}
+        >
+          {isRunning ? "停止" : "再開"}
+        </button>
+      </div>
     </main>
   );
 }
