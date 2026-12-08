@@ -68,10 +68,10 @@ export default function Home() {
 
 	const renderCards = (items: { title: string; date: string }[]) =>
 		items.map((item) => (
-			<Link href="/stamp" key={item.title} className="content-card">
+			<div key={item.title} className="content-card">
 				<div className="card-title">{item.title}</div>
 				<div className="card-date">{item.date}</div>
-			</Link>
+			</div>
 		));
 
 	return (
