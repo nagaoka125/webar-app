@@ -28,7 +28,7 @@ type LastRoutedLocation = {
   position: [number, number];
 };
 
-const ROUTE_REFRESH_DISTANCE_METERS = 25;
+const ROUTE_REFRESH_DISTANCE_METERS = 5;
 
 type RouteResult = {
   coordinates: [number, number][];

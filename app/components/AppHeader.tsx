@@ -57,9 +57,6 @@ export default function AppHeader() {
             <Link href="/webar?autostart=1" onClick={closeMenu}>カメラ起動</Link>
           </li>
           <li>
-            <Link href="/stamp" onClick={closeMenu}>スタンプ帳</Link>
-          </li>
-          <li>
             <Link href="/map" onClick={closeMenu}>マップ</Link>
           </li>
           <li>
@@ -67,6 +64,18 @@ export default function AppHeader() {
           </li>
           <li>
             <Link href="/collection" onClick={closeMenu}>図鑑・コレクション</Link>
+          </li>
+          <li>
+            <Link href="/rewards" onClick={closeMenu}>景品交換</Link>
+          </li>
+          <li>
+            <p>お知らせ</p>
+          </li>
+          <li>
+            <p>ニュース</p>
+          </li>
+          <li>
+            <p>お問い合わせ</p>
           </li>
         </ul>
       </nav>

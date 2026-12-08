@@ -45,9 +45,6 @@ export default function WebARPage() {
 
   const router = useRouter();
 
-  const [status, setStatus] = useState(
-    "ARライブラリを準備しています..."
-  );
   const [isReady, setIsReady] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -154,8 +151,6 @@ export default function WebARPage() {
       loadingTokensRef.current.set(record.stampId, token);
       record.loadToken = token;
 
-      setStatus("模型を読み込んでいます...");
-
       // glTFモデルの読み込みはA-Frameに任せる。
       // マーカー認識前にはsrcを設定しない。
       record.model.setAttribute("gltf-model", record.modelSrc);
@@ -176,7 +171,6 @@ export default function WebARPage() {
 
         if (detectedIdRef.current === record.stampId) {
           setLoadedStampId(record.stampId);
-          setStatus("マーカーを認識しました。スタンプ獲得ボタンを押してください");
         }
       };
 
@@ -200,7 +194,6 @@ export default function WebARPage() {
           setErrorMessage(
             "模型を読み込めませんでした。モデルのURLとファイル形式を確認してください。"
           );
-          setStatus("模型の読み込みに失敗しました");
         }
 
         // 次回の認識時に再試行できるようにする。
@@ -221,7 +214,6 @@ export default function WebARPage() {
 
     const initialize = async () => {
       try {
-        setStatus("ARライブラリを読み込んでいます...");
         setErrorMessage("");
         setDetectedStampId(null);
         setLoadedStampId(null);
@@ -345,7 +337,6 @@ export default function WebARPage() {
 
             if (record.loaded) {
               setLoadedStampId(stamp.stampId);
-              setStatus("マーカーを認識しました。スタンプ獲得ができます");
             } else {
               loadModelForTarget(record);
             }
@@ -358,7 +349,6 @@ export default function WebARPage() {
               detectedIdRef.current = null;
               setDetectedStampId(null);
               setLoadedStampId(null);
-              setStatus("マーカーを探しています...");
               setErrorMessage("");
             }
 
@@ -368,9 +358,7 @@ export default function WebARPage() {
         });
 
         const onARReady = () => {
-          if (!cancelled) {
-            setStatus("カメラ起動完了。マーカーを映してください");
-          }
+          if (!cancelled) setErrorMessage("");
         };
 
         const onARError = (event: Event) => {
@@ -446,7 +434,6 @@ export default function WebARPage() {
 
         setIsReady(true);
         setIsStarting(true);
-        setStatus("カメラを起動しています...");
         const autoStartPromise = system.start();
         startPromiseRef.current = autoStartPromise;
         await autoStartPromise;
@@ -455,7 +442,6 @@ export default function WebARPage() {
         if (!cancelled) {
           runningRef.current = true;
           setIsRunning(true);
-          setStatus("カメラ起動完了。マーカーを映してください");
         }
       } catch (error) {
         startPromiseRef.current = null;
@@ -468,7 +454,6 @@ export default function WebARPage() {
               ? error.message
               : "ARの初期化に失敗しました"
           );
-          setStatus("ARを初期化できませんでした");
         }
       }
     };
@@ -522,22 +507,17 @@ export default function WebARPage() {
     if (runningRef.current) return;
 
     setIsStarting(true);
-    setStatus("カメラを起動しています...");
-
     const startPromise = (async () => {
       try {
         await system.start();
 
         runningRef.current = true;
         setIsRunning(true);
-        setStatus("カメラ起動完了。マーカーを映してください");
       } catch (error) {
         console.error("[AR] 起動失敗:", error);
 
         runningRef.current = false;
         setIsRunning(false);
-        setStatus("カメラを起動できませんでした");
-
         setErrorMessage(
           error instanceof Error
             ? `${error.name}: ${error.message}`
@@ -562,7 +542,6 @@ export default function WebARPage() {
       detectedIdRef.current = null;
       setDetectedStampId(null);
       setLoadedStampId(null);
-      setStatus("ARを停止しました");
       setErrorMessage("");
     } catch (error) {
       console.error("[AR] 停止失敗:", error);
@@ -600,7 +579,6 @@ export default function WebARPage() {
         JSON.stringify(nextIds)
       );
 
-      setStatus("スタンプを獲得しました！");
       setErrorMessage("");
 
       router.push("/stamp");
@@ -616,8 +594,6 @@ export default function WebARPage() {
 
   return (
     <main className="webar-page">
-      <p aria-live="polite">{status}</p>
-
       {errorMessage && (
         <pre
           style={{

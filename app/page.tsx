@@ -107,56 +107,56 @@ export default function Home() {
 
 			<main className="main-content">
 				<section className="content-section">
-					<Link href="/stamp" className="section-badge-link">
+					<div className="section-badge-link">
 						<div className="section-badge">
 							<span className="badge-ja">お知らせ</span>
 							<span className="badge-en">Announcements</span>
 						</div>
-					</Link>
+					</div>
 					<div className="horizontal-scroll-container">
 						{renderCards(announcementCards)}
-						<Link href="/stamp" className="content-card more-card">
+						<div className="content-card more-card">
 							<div className="more-card-inner">
 								<span>もっと見る</span>
 								<span className="more-arrow">→</span>
 							</div>
-						</Link>
+						</div>
 					</div>
 				</section>
 
 				<section className="content-section">
-					<Link href="/map" className="section-badge-link">
+					<div className="section-badge-link">
 						<div className="section-badge">
 							<span className="badge-ja">ニュース</span>
 							<span className="badge-en">News</span>
 						</div>
-					</Link>
+					</div>
 					<div className="horizontal-scroll-container">
 						{renderCards(newsCards)}
-						<Link href="/map" className="content-card more-card">
+						<div className="content-card more-card">
 							<div className="more-card-inner">
 								<span>もっと見る</span>
 								<span className="more-arrow">→</span>
 							</div>
-						</Link>
+						</div>
 					</div>
 				</section>
 
 				<section className="content-section">
-					<Link href="/webar?autostart=1" className="section-badge-link">
+					<div className="section-badge-link">
 						<div className="section-badge">
 							<span className="badge-ja">お問い合わせ</span>
 							<span className="badge-en">Contact Us</span>
 						</div>
-					</Link>
+					</div>
 					<div className="horizontal-scroll-container">
 						{renderCards(contactCards)}
-						<Link href="/webar?autostart=1" className="content-card more-card">
+						<div className="content-card more-card">
 							<div className="more-card-inner">
 								<span>もっと見る</span>
 								<span className="more-arrow">→</span>
 							</div>
-						</Link>
+						</div>
 					</div>
 				</section>
 			</main>

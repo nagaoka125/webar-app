@@ -322,36 +322,39 @@ a {
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 65px;
+  height: calc(65px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, #42b2f8 0%, #298ed3 100%);
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
   z-index: 100;
   box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.15);
-  padding: 0 10px;
+  padding: 4px 6px env(safe-area-inset-bottom);
 }
 
 .bottom-nav-btn {
   text-decoration: none;
   color: var(--text-white);
   display: flex;
+  min-width: 0;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 3px;
   background-color: rgba(255, 255, 255, 0.2);
-  padding: 8px 12px;
-  border-radius: 10px;
+  padding: 4px 2px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.4);
-  flex: 1;
-  max-width: 135px;
+  width: 100%;
+  max-width: none;
   cursor: pointer;
   font: inherit;
 }
 
 .nav-icon {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
 }
 
 .nav-label-box {
@@ -361,8 +364,10 @@ a {
 }
 
 .nav-label-ja {
-  font-size: 13px;
+  font-size: 11px;
   font-weight: bold;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .nav-label-en {
@@ -717,11 +722,17 @@ a {
 
 @media (max-width: 360px) {
   .bottom-nav-btn {
-    padding: 8px 6px;
+    padding: 4px 0;
+    gap: 2px;
   }
 
   .nav-label-ja {
-    font-size: 11px;
+    font-size: 10px;
+  }
+
+  .nav-icon {
+    width: 17px;
+    height: 17px;
   }
 }
 
@@ -1482,4 +1493,263 @@ a-scene canvas {
 .stamp-book-characters-link {
   background: #329fe8;
   color: #fff;
+}
+
+.rewards-page {
+  width: min(100%, 760px);
+  min-height: calc(100vh - 125px);
+  margin: 0 auto;
+  padding: 20px 16px 110px;
+  color: #1f2937;
+}
+
+.rewards-heading,
+.reward-section-heading,
+.rewards-progress-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rewards-heading {
+  margin-bottom: 18px;
+}
+
+.rewards-heading h1,
+.reward-section-heading h2 {
+  margin: 0;
+}
+
+.rewards-heading h1 {
+  font-size: 28px;
+}
+
+.rewards-kicker {
+  display: block;
+  margin-bottom: 4px;
+  color: #2586c5;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.rewards-stamp-link {
+  border: 1px solid #8dc8eb;
+  border-radius: 999px;
+  padding: 9px 13px;
+  color: #176fa8;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rewards-progress-card {
+  margin-bottom: 24px;
+  padding: 18px;
+  border: 1px solid #d2eaf8;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(41, 142, 211, 0.08);
+}
+
+.rewards-progress-label,
+.rewards-progress-note {
+  margin: 0;
+  color: #536273;
+  font-size: 13px;
+}
+
+.rewards-progress-values {
+  margin: 10px 0;
+}
+
+.rewards-progress-values strong {
+  color: #176fa8;
+  font-size: 21px;
+}
+
+.rewards-progress-values span {
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: #e8f6ff;
+  color: #176fa8;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rewards-progress-track {
+  height: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7eef3;
+}
+
+.rewards-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #34b678, #77d5a4);
+  transition: width 0.25s ease;
+}
+
+.rewards-message {
+  margin: -10px 0 18px;
+  color: #187849;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.reward-store-section,
+.issued-coupon-section {
+  margin-top: 24px;
+}
+
+.reward-section-heading {
+  margin-bottom: 12px;
+}
+
+.reward-section-heading h2 {
+  font-size: 19px;
+}
+
+.reward-demo-badge,
+.issued-coupon-count {
+  border-radius: 999px;
+  padding: 5px 9px;
+  background: #eff6ff;
+  color: #327bb2;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.reward-store-list,
+.issued-coupon-list {
+  display: grid;
+  gap: 12px;
+}
+
+.reward-store-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 10px 12px;
+  padding: 15px;
+  border: 1px solid #e0ebf2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+
+.reward-store-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff4e8;
+  font-size: 27px;
+}
+
+.reward-store-copy {
+  min-width: 0;
+}
+
+.reward-store-category {
+  color: #648096;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.reward-store-copy h3 {
+  margin: 3px 0 6px;
+  font-size: 17px;
+}
+
+.reward-benefit {
+  margin: 0 0 4px;
+  color: #176fa8;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.reward-terms {
+  margin: 0;
+  color: #6b7280;
+  font-size: 11px;
+}
+
+.reward-issue-button {
+  grid-column: 2;
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: #329fe8;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.reward-issue-button:disabled {
+  background: #c5d0d8;
+  color: #fff;
+  cursor: not-allowed;
+}
+
+.no-issued-coupons {
+  margin: 0;
+  padding: 20px;
+  border: 1px dashed #bfd6e4;
+  border-radius: 12px;
+  color: #657786;
+  background: rgba(255, 255, 255, 0.65);
+  text-align: center;
+  font-size: 13px;
+}
+
+.issued-coupon-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px dashed #48a77a;
+  border-radius: 14px;
+  background: #f3fff8;
+}
+
+.issued-coupon-card h3 {
+  margin: 4px 0 10px;
+  font-size: 15px;
+}
+
+.issued-coupon-card p {
+  margin: 0 0 3px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.coupon-code {
+  color: #176b45;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+
+.issued-coupon-card time {
+  flex: 0 0 auto;
+  color: #718096;
+  font-size: 10px;
+}
+
+.rewards-demo-note {
+  margin: 24px 0 0;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.6;
 }
