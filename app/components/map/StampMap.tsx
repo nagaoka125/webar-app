@@ -159,6 +159,7 @@ export default function StampMap() {
 
   const [position, setPosition] =
     useState<[number, number] | null>(null);
+  const [recenterVersion, setRecenterVersion] = useState(0);
 
   const [selectedSpot, setSelectedSpot] =
     useState<StampSpot | null>(null);
@@ -219,6 +220,7 @@ export default function StampMap() {
           pos.coords.latitude,
           pos.coords.longitude,
         ]);
+        setRecenterVersion((version) => version + 1);
       },
       () => {
         alert("現在地を取得できませんでした");
@@ -327,32 +329,33 @@ export default function StampMap() {
 
   return (
     <main className="stamp-map-page">
-      <header className="map-header">
-        <div>
-          <h2>スタンプラリー</h2>
-          <p>
-            {collectedCount} / {STAMPS.length} 個獲得
-          </p>
-        </div>
-
-        <div>
-          <div className="progress-bar">
-            <div
-              className="progress-fill"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <span>{progress}%</span>
-        </div>
-      </header>
-
       <div className="map-container">
+        <header className="map-header">
+          <div>
+            <h2>スタンプラリー</h2>
+            <p>
+              {collectedCount} / {STAMPS.length} 個獲得
+            </p>
+          </div>
+
+          <div>
+            <div className="progress-bar">
+              <div
+                className="progress-fill"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <span>{progress}%</span>
+          </div>
+        </header>
+
         <MapContent
           collectedIds={collectedIds}
           position={position}
           selectedSpot={selectedSpot}
           showRoute={showRoute}
           routeCoordinates={routeCoordinates}
+          recenterVersion={recenterVersion}
           onSelectSpot={prepareRoutePreview}
         />
 
@@ -362,6 +365,19 @@ export default function StampMap() {
         >
           📍 現在地
         </button>
+
+        {selectedSpot && showRoute && displayedRoute && (
+          <div className="map-route-summary" aria-live="polite">
+            <div className="route-stat-row">
+              <span>距離</span>
+              <strong>{formatDistance(displayedRoute.distanceMeters)}</strong>
+            </div>
+            <div className="route-stat-row">
+              <span>{getModeLabel(displayedRoute.mode)}時間</span>
+              <strong>{formatDuration(displayedRoute.durationMinutes)}</strong>
+            </div>
+          </div>
+        )}
       </div>
 
       {routePreview && (
@@ -441,19 +457,6 @@ export default function StampMap() {
           <h3>{selectedSpot.name}</h3>
 
           <p>{selectedSpot.description}</p>
-
-          {showRoute && displayedRoute && (
-            <div className="displayed-route-summary" aria-live="polite">
-              <div className="route-stat-row">
-                <span>距離</span>
-                <strong>{formatDistance(displayedRoute.distanceMeters)}</strong>
-              </div>
-              <div className="route-stat-row">
-                <span>{getModeLabel(displayedRoute.mode)}時間</span>
-                <strong>{formatDuration(displayedRoute.durationMinutes)}</strong>
-              </div>
-            </div>
-          )}
 
           <p>
             {selectedSpot.stampId && collectedIds.includes(selectedSpot.stampId)

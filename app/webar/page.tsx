@@ -25,7 +25,6 @@ type MindARWindow = Window & {
 
 type TargetRecord = {
   stampId: string;
-  label: string;
   modelSrc: string;
   target: HTMLElement;
   model: HTMLElement;
@@ -154,7 +153,7 @@ export default function WebARPage() {
       loadingTokensRef.current.set(record.stampId, token);
       record.loadToken = token;
 
-      setStatus(`${record.label}の模型を読み込んでいます...`);
+      setStatus("模型を読み込んでいます...");
 
       // glTFモデルの読み込みはA-Frameに任せる。
       // マーカー認識前にはsrcを設定しない。
@@ -175,10 +174,7 @@ export default function WebARPage() {
         record.loaded = true;
 
         if (detectedIdRef.current === record.stampId) {
-          setLoadedStampId(record.stampId);
-          setStatus(
-            `${record.label}を認識しました。スタンプ獲得ボタンを押してください`
-          );
+          setStatus("マーカーを認識しました。スタンプ獲得ボタンを押してください");
         }
       };
 
@@ -200,7 +196,7 @@ export default function WebARPage() {
 
         if (detectedIdRef.current === record.stampId) {
           setErrorMessage(
-            `${record.label}の模型を読み込めませんでした。モデルのURLとファイル形式を確認してください。`
+            "模型を読み込めませんでした。モデルのURLとファイル形式を確認してください。"
           );
           setStatus("模型の読み込みに失敗しました");
         }
@@ -328,7 +324,6 @@ export default function WebARPage() {
 
           const record: TargetRecord = {
             stampId: stamp.stampId,
-            label: stamp.label,
             modelSrc: stamp.modelSrc,
             target,
             model,
@@ -347,7 +342,6 @@ export default function WebARPage() {
             setErrorMessage("");
 
             if (record.loaded) {
-              setLoadedStampId(stamp.stampId);
               setStatus(
                 `${stamp.label}を認識しました。スタンプ獲得ボタンを押してください`
               );
@@ -383,7 +377,7 @@ export default function WebARPage() {
 
           if (!cancelled) {
             setErrorMessage(
-              "ARエラーが発生しました。カメラ権限とターゲットファイルを確認してください。"
+              "ARエラーが発生しました。カメラ権限とマーカー設定を確認してください。"
             );
           }
         };
@@ -477,6 +471,11 @@ export default function WebARPage() {
       cancelled = true;
       cleanupEvents();
       videoObserver?.disconnect();
+
+      // MindARのローディング表示はbody直下に作られるため、画面遷移時に除去する。
+      document
+        .querySelectorAll<HTMLElement>(".mindar-ui-overlay")
+        .forEach((overlay) => overlay.remove());
 
       try {
         systemRef.current?.stop();
@@ -591,11 +590,7 @@ export default function WebARPage() {
         JSON.stringify(nextIds)
       );
 
-      const label =
-        STAMPS.find((stamp) => stamp.stampId === stampId)?.label ??
-        "スタンプ";
-
-      setStatus(`${label}を獲得しました！`);
+      setStatus("スタンプを獲得しました！");
       setErrorMessage("");
 
       router.push("/stamp");
@@ -607,9 +602,6 @@ export default function WebARPage() {
 
   const activeTarget =
     STAMPS.find((stamp) => stamp.stampId === detectedStampId) ?? null;
-  const canGetStamp = Boolean(
-    detectedStampId && detectedStampId === loadedStampId && isRunning
-  );
 
   return (
     <main className="webar-page">
@@ -625,11 +617,54 @@ export default function WebARPage() {
         </p>
       )}
 
-      {canGetStamp && (
-        <button type="button" className="webar-stamp-button" onClick={getStamp}>
-          {activeTarget?.label}のスタンプ獲得
+      <div
+        style={{
+          display: "flex",
+          gap: 8,
+          flexWrap: "wrap",
+        }}
+      >
+        <button
+          type="button"
+          onClick={startAR}
+          disabled={!isReady || isRunning}
+          style={{
+            minHeight: 48,
+            padding: "12px 16px",
+            fontSize: 16,
+          }}
+        >
+          AR開始
         </button>
-      )}
+
+        <button
+          type="button"
+          onClick={stopAR}
+          disabled={!isRunning}
+          style={{
+            minHeight: 48,
+            padding: "12px 16px",
+            fontSize: 16,
+          }}
+        >
+          AR停止
+        </button>
+
+        <button
+          type="button"
+          onClick={getStamp}
+          disabled={!detectedStampId || !isRunning}
+          style={{
+            minHeight: 48,
+            padding: "12px 16px",
+            fontSize: 16,
+          }}
+        >
+          {activeTarget
+            ? `${activeTarget.label}のスタンプ獲得`
+            : "スタンプ獲得"}
+        </button>
+      </div>
 
       <p aria-live="polite">{status}</p>
 
@@ -658,16 +693,6 @@ export default function WebARPage() {
           background: "#000",
         }}
       />
-
-      <div className="webar-controls">
-        <button
-          type="button"
-          onClick={isRunning ? stopAR : startAR}
-          disabled={!isReady}
-        >
-          {isRunning ? "停止" : "再開"}
-        </button>
-      </div>
     </main>
   );
 }

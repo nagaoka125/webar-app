@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --background: #dcf2ff;
   --foreground: #222222;
   --primary-blue: #329fe8;
@@ -714,13 +715,6 @@ a {
   50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 @media (max-width: 360px) {
   .bottom-nav-btn {
     padding: 8px 6px;
@@ -748,7 +742,7 @@ a-scene canvas {
 
 .stamp-map-page {
   width: 100%;
-  padding: 16px;
+  padding: 0 16px 16px;
 }
 
 .map-container {
@@ -770,8 +764,8 @@ a-scene canvas {
 .current-location-button {
   position: absolute;
   right: 12px;
-  top: 12px;
-  z-index: 1000;
+  top: 92px;
+  z-index: 80;
   padding: 10px 14px;
   background: rgba(255, 255, 255, 0.95);
   color: #0f172a;
@@ -779,11 +773,34 @@ a-scene canvas {
 }
 
 .map-header {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 70;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+  pointer-events: none;
+}
+
+.map-route-summary {
+  position: absolute;
+  z-index: 70;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  padding: 8px 14px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+  pointer-events: none;
 }
 
 .progress-bar {
@@ -1421,16 +1438,20 @@ a-scene canvas {
   z-index: 100;
   left: 0;
   right: 0;
-  bottom: calc(66px + env(safe-area-inset-bottom));
-  display: flex;
-  justify-content: center;
-  padding: 10px 16px;
+  bottom: calc(65px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 12px;
   background: rgba(255, 255, 255, 0.96);
   border-top: 1px solid #d8eaf7;
 }
 
 .webar-controls button,
-.webar-stamp-button {
+.stamp-book-characters-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 48px;
   border: 0;
   border-radius: 12px;
@@ -1439,17 +1460,26 @@ a-scene canvas {
   color: #fff;
   font-size: 16px;
   font-weight: 800;
+  text-decoration: none;
 }
 
 .webar-controls button:disabled {
   opacity: 0.5;
 }
 
-.webar-stamp-button {
-  position: fixed;
-  z-index: 101;
-  left: 50%;
-  bottom: calc(144px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+.webar-controls button {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 0 10px;
   white-space: nowrap;
+}
+
+.webar-controls button:nth-child(2) {
+  grid-column: 3;
+}
+
+.stamp-book-characters-link {
+  background: #329fe8;
+  color: #fff;
 }

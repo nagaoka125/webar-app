@@ -6,6 +6,7 @@ import {
   STAMP_STORAGE_KEY,
 } from "@/lib/stamps";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function StampPage() {
   const [ownedStamps, setOwnedStamps] = useState<string[]>(() => {
@@ -124,6 +125,9 @@ export default function StampPage() {
       </section>
 
       <footer className="stamp-book-footer">
+        <Link href="/characters" className="stamp-book-characters-link">
+          キャラ図鑑を見る
+        </Link>
         <button
           type="button"
           onClick={() => setShowResetConfirm(true)}

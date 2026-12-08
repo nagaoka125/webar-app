@@ -10,7 +10,7 @@ import {
   useMap,
 } from "react-leaflet";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { stampSpots } from "@/lib/spots";
 import type { StampSpot } from "@/lib/spots";
@@ -31,41 +31,49 @@ type Props = {
   selectedSpot: StampSpot | null;
   showRoute: boolean;
   routeCoordinates: [number, number][] | null;
+  recenterVersion: number;
   onSelectSpot: (spot: StampSpot) => void;
 };
 
 function MapController({
   position,
   selectedSpot,
-  showRoute,
-  routeCoordinates,
+  recenterVersion,
 }: {
   position: [number, number] | null;
   selectedSpot: StampSpot | null;
-  showRoute: boolean;
-  routeCoordinates: [number, number][] | null;
+  recenterVersion: number;
 }) {
   const map = useMap();
+  const centeredOnInitialPosition = useRef(false);
+  const previousSpotId = useRef<string | null>(null);
+  const previousRecenterVersion = useRef(recenterVersion);
 
   useEffect(() => {
-    if (selectedSpot && position && showRoute && routeCoordinates?.length) {
-      const bounds = L.latLngBounds(routeCoordinates);
-      map.fitBounds(bounds, { padding: [50, 50] });
+    if (recenterVersion !== previousRecenterVersion.current) {
+      previousRecenterVersion.current = recenterVersion;
+      if (position) {
+        centeredOnInitialPosition.current = true;
+        map.flyTo(position, Math.max(map.getZoom(), 16));
+      }
       return;
     }
 
     if (selectedSpot) {
-      map.flyTo(
-        [selectedSpot.latitude, selectedSpot.longitude],
-        17
-      );
+      if (previousSpotId.current !== selectedSpot.id) {
+        previousSpotId.current = selectedSpot.id;
+        map.flyTo([selectedSpot.latitude, selectedSpot.longitude], 17);
+      }
       return;
     }
 
-    if (position) {
+    previousSpotId.current = null;
+
+    if (position && !centeredOnInitialPosition.current) {
+      centeredOnInitialPosition.current = true;
       map.flyTo(position, 16);
     }
-  }, [position, selectedSpot, showRoute, routeCoordinates, map]);
+  }, [position, selectedSpot, recenterVersion, map]);
 
   return null;
 }
@@ -76,6 +84,7 @@ export default function MapContent({
   selectedSpot,
   showRoute,
   routeCoordinates,
+  recenterVersion,
   onSelectSpot,
 }: Props) {
   return (
@@ -96,8 +105,7 @@ export default function MapContent({
       <MapController
         position={position}
         selectedSpot={selectedSpot}
-        showRoute={showRoute}
-        routeCoordinates={routeCoordinates}
+        recenterVersion={recenterVersion}
       />
 
       {position && (

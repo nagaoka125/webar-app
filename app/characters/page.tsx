@@ -22,7 +22,7 @@ export default function CharactersPage() {
   return (
     <main className="character-guide-page">
       <div className="character-guide-heading">
-        <Link href="/collection" className="character-back">← 図鑑へ戻る</Link>
+        <Link href="/stamp" className="character-back">← スタンプ帳へ戻る</Link>
         <div>
           <span className="character-guide-kicker">Collection</span>
           <h1>キャラ図鑑</h1>
