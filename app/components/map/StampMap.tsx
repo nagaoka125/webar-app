@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { STAMPS } from "@/lib/stamps";
 import type { StampSpot } from "@/lib/spots";
 import { useCollectedStamps } from "@/hooks/useCollectedStamps";
@@ -22,6 +22,13 @@ type RoutePreview = {
   durationMinutes: number;
   isLoading?: boolean;
 };
+
+type LastRoutedLocation = {
+  spotId: string;
+  position: [number, number];
+};
+
+const ROUTE_REFRESH_DISTANCE_METERS = 25;
 
 type RouteResult = {
   coordinates: [number, number][];
@@ -177,6 +184,8 @@ export default function StampMap() {
     useState<[number, number][] | null>(null);
   const [travelMode, setTravelMode] =
     useState<TravelMode>("bike");
+  const lastRoutedLocationRef = useRef<LastRoutedLocation | null>(null);
+  const routeRequestIdRef = useRef(0);
 
   const collectedCount = collectedIds.length;
 
@@ -242,6 +251,11 @@ export default function StampMap() {
       isLoading: true,
     });
     setShowRoute(false);
+    const requestId = ++routeRequestIdRef.current;
+    lastRoutedLocationRef.current = {
+      spotId: spot.id,
+      position,
+    };
 
     try {
       const result = await fetchRoute(
@@ -249,6 +263,8 @@ export default function StampMap() {
         position,
         [spot.latitude, spot.longitude]
       );
+
+      if (requestId !== routeRequestIdRef.current) return;
 
       setRoutePreview({
         spot,
@@ -270,6 +286,8 @@ export default function StampMap() {
         position,
         [spot.latitude, spot.longitude]
       );
+
+      if (requestId !== routeRequestIdRef.current) return;
 
       setRoutePreview({
         spot,
@@ -294,6 +312,62 @@ export default function StampMap() {
     }
   };
 
+  useEffect(() => {
+    if (!showRoute || !selectedSpot || !position) return;
+
+    const lastRoutedLocation = lastRoutedLocationRef.current;
+    const movedEnough =
+      !lastRoutedLocation ||
+      lastRoutedLocation.spotId !== selectedSpot.id ||
+      getDistanceMeters(lastRoutedLocation.position, position) >=
+        ROUTE_REFRESH_DISTANCE_METERS;
+
+    if (!movedEnough) return;
+
+    const destination: [number, number] = [
+      selectedSpot.latitude,
+      selectedSpot.longitude,
+    ];
+    const requestId = ++routeRequestIdRef.current;
+    lastRoutedLocationRef.current = {
+      spotId: selectedSpot.id,
+      position,
+    };
+
+    const refreshRoute = async () => {
+      try {
+        const result = await fetchRoute(travelMode, position, destination);
+        if (requestId !== routeRequestIdRef.current) return;
+
+        setRouteCoordinates(result.coordinates);
+        setDisplayedRoute({
+          distanceMeters: result.distanceMeters,
+          durationMinutes: Math.max(
+            1,
+            Math.round(result.durationSeconds / 60)
+          ),
+          mode: travelMode,
+        });
+      } catch (error) {
+        console.error("現在地からの経路更新に失敗しました:", error);
+        if (requestId !== routeRequestIdRef.current) return;
+
+        const fallbackDistance = getDistanceMeters(position, destination);
+        setRouteCoordinates([position, destination]);
+        setDisplayedRoute({
+          distanceMeters: fallbackDistance,
+          durationMinutes: Math.max(
+            1,
+            Math.round(fallbackDistance / (travelMode === "bike" ? 180 : 80))
+          ),
+          mode: travelMode,
+        });
+      }
+    };
+
+    void refreshRoute();
+  }, [position, selectedSpot, showRoute, travelMode]);
+
   const confirmRouteDisplay = () => {
     if (!routePreview) return;
 
@@ -302,6 +376,8 @@ export default function StampMap() {
   };
 
   const closeRoutePreview = () => {
+    routeRequestIdRef.current += 1;
+    lastRoutedLocationRef.current = null;
     setRoutePreview(null);
     setShowRoute(false);
     setSelectedSpot(null);

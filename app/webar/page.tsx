@@ -616,12 +616,6 @@ export default function WebARPage() {
 
   return (
     <main className="webar-page">
-      <h1>マーカー型 WebAR</h1>
-
-      <p>
-        マーカーを認識すると、対応する模型を読み込んで表示します。
-      </p>
-
       <p aria-live="polite">{status}</p>
 
       {errorMessage && (
