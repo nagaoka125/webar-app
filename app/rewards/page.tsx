@@ -11,7 +11,7 @@ const couponOffers = [
   {
     id: "komorebi-cafe",
     category: "カフェ",
-    name: "喫茶こもれび",
+    name: "喫茶A",
     benefit: "ドリンクを1杯ご注文で100円引き",
     terms: "お会計700円以上で利用できます。",
     icon: "☕",
@@ -19,7 +19,7 @@ const couponOffers = [
   {
     id: "machiya-dining",
     category: "和食・飲食店",
-    name: "堺ごはん まち家",
+    name: "B定食屋",
     benefit: "定食ご注文でソフトドリンク1杯無料",
     terms: "お食事1品につき1枚利用できます。",
     icon: "🍱",
@@ -27,7 +27,7 @@ const couponOffers = [
   {
     id: "cofun-sweets",
     category: "甘味処・カフェ",
-    name: "甘味処こふん",
+    name: "甘味C",
     benefit: "甘味メニューを50円引き",
     terms: "店内飲食で利用できます。",
     icon: "🍡",
@@ -56,6 +56,24 @@ const isIssuedCoupon = (value: unknown): value is IssuedCoupon => {
     typeof coupon.code === "string" &&
     typeof coupon.issuedAt === "string"
   );
+};
+
+const createIssuedCoupon = (offer: CouponOffer): IssuedCoupon => {
+  const randomBytes = new Uint8Array(4);
+  crypto.getRandomValues(randomBytes);
+  const codeSuffix = Array.from(randomBytes, (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("").toUpperCase();
+  const issuedAt = new Date();
+
+  return {
+    id: `${issuedAt.getTime()}-${codeSuffix}`,
+    storeId: offer.id,
+    storeName: offer.name,
+    benefit: offer.benefit,
+    code: `SAKAI-${codeSuffix}`,
+    issuedAt: issuedAt.toISOString(),
+  };
 };
 
 export default function RewardsPage() {
@@ -109,15 +127,7 @@ export default function RewardsPage() {
   const issueCoupon = (offer: CouponOffer) => {
     if (availableCouponCount < 1) return;
 
-    const codeSuffix = Math.random().toString(36).slice(2, 8).toUpperCase();
-    const coupon: IssuedCoupon = {
-      id: `${Date.now()}-${codeSuffix}`,
-      storeId: offer.id,
-      storeName: offer.name,
-      benefit: offer.benefit,
-      code: `SAKAI-${codeSuffix}`,
-      issuedAt: new Date().toISOString(),
-    };
+    const coupon = createIssuedCoupon(offer);
     const nextCoupons = [coupon, ...issuedCoupons];
 
     try {

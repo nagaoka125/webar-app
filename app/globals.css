@@ -365,6 +365,30 @@ a {
   font: inherit;
 }
 
+.nav-camera-round {
+  align-self: start;
+  justify-self: center;
+  width: min(68px, calc(20vw - 4px));
+  height: min(68px, calc(20vw - 4px));
+  margin-top: -14px;
+  padding: 2px;
+  gap: 0;
+  border: 4px solid #dcf2ff;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffa84c 0%, #ff8819 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  color: #fff;
+}
+
+.nav-camera-round .nav-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.nav-camera-round .nav-label-ja {
+  font-size: 9px;
+}
+
 .nav-icon {
   width: 19px;
   height: 19px;
