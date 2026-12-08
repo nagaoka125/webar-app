@@ -49,6 +49,7 @@ export default function WebARPage() {
     "ARライブラリを準備しています..."
   );
   const [isReady, setIsReady] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [detectedStampId, setDetectedStampId] =
@@ -174,6 +175,7 @@ export default function WebARPage() {
         record.loaded = true;
 
         if (detectedIdRef.current === record.stampId) {
+          setLoadedStampId(record.stampId);
           setStatus("マーカーを認識しました。スタンプ獲得ボタンを押してください");
         }
       };
@@ -342,9 +344,8 @@ export default function WebARPage() {
             setErrorMessage("");
 
             if (record.loaded) {
-              setStatus(
-                `${stamp.label}を認識しました。スタンプ獲得ボタンを押してください`
-              );
+              setLoadedStampId(stamp.stampId);
+              setStatus("マーカーを認識しました。スタンプ獲得ができます");
             } else {
               loadModelForTarget(record);
             }
@@ -444,14 +445,21 @@ export default function WebARPage() {
         updateVideoStyles();
 
         setIsReady(true);
+        setIsStarting(true);
         setStatus("カメラを起動しています...");
-        await system.start();
+        const autoStartPromise = system.start();
+        startPromiseRef.current = autoStartPromise;
+        await autoStartPromise;
+        startPromiseRef.current = null;
+        setIsStarting(false);
         if (!cancelled) {
           runningRef.current = true;
           setIsRunning(true);
           setStatus("カメラ起動完了。マーカーを映してください");
         }
       } catch (error) {
+        startPromiseRef.current = null;
+        setIsStarting(false);
         console.error("[AR] 初期化失敗:", error);
 
         if (!cancelled) {
@@ -513,6 +521,7 @@ export default function WebARPage() {
 
     if (runningRef.current) return;
 
+    setIsStarting(true);
     setStatus("カメラを起動しています...");
 
     const startPromise = (async () => {
@@ -536,6 +545,7 @@ export default function WebARPage() {
         );
       } finally {
         startPromiseRef.current = null;
+        setIsStarting(false);
       }
     })();
 
@@ -600,8 +610,9 @@ export default function WebARPage() {
     }
   };
 
-  const activeTarget =
-    STAMPS.find((stamp) => stamp.stampId === detectedStampId) ?? null;
+  const canGetStamp = Boolean(
+    detectedStampId && detectedStampId === loadedStampId && isRunning
+  );
 
   return (
     <main className="webar-page">
@@ -610,61 +621,6 @@ export default function WebARPage() {
       <p>
         マーカーを認識すると、対応する模型を読み込んで表示します。
       </p>
-
-      {activeTarget && (
-        <p>
-          認識中: <strong>{activeTarget.label}</strong>
-        </p>
-      )}
-
-      <div
-        style={{
-          display: "flex",
-          gap: 8,
-          flexWrap: "wrap",
-        }}
-      >
-        <button
-          type="button"
-          onClick={startAR}
-          disabled={!isReady || isRunning}
-          style={{
-            minHeight: 48,
-            padding: "12px 16px",
-            fontSize: 16,
-          }}
-        >
-          AR開始
-        </button>
-
-        <button
-          type="button"
-          onClick={stopAR}
-          disabled={!isRunning}
-          style={{
-            minHeight: 48,
-            padding: "12px 16px",
-            fontSize: 16,
-          }}
-        >
-          AR停止
-        </button>
-
-        <button
-          type="button"
-          onClick={getStamp}
-          disabled={!detectedStampId || !isRunning}
-          style={{
-            minHeight: 48,
-            padding: "12px 16px",
-            fontSize: 16,
-          }}
-        >
-          {activeTarget
-            ? `${activeTarget.label}のスタンプ獲得`
-            : "スタンプ獲得"}
-        </button>
-      </div>
 
       <p aria-live="polite">{status}</p>
 
@@ -693,6 +649,21 @@ export default function WebARPage() {
           background: "#000",
         }}
       />
+
+      <div className="webar-controls">
+        <button
+          type="button"
+          onClick={isRunning ? stopAR : startAR}
+          disabled={!isReady || isStarting}
+        >
+          {isRunning ? "停止" : "再開"}
+        </button>
+        {canGetStamp && (
+          <button type="button" onClick={getStamp}>
+            スタンプ獲得
+          </button>
+        )}
+      </div>
     </main>
   );
 }
