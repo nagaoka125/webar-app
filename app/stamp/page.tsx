@@ -86,8 +86,8 @@ export default function StampPage() {
         <span>{progress}%</span>
       </div>
 
-      <section className="stamp-grid-6" aria-label="スタンプコレクション">
-        {Array.from({ length: 6 }, (_, index) => {
+      <section className="stamp-grid" aria-label="スタンプコレクション">
+        {Array.from({ length: STAMPS.length }, (_, index) => {
           const stamp = STAMPS[index] ?? null;
           const owned = stamp !== null && ownedStamps.includes(stamp.id);
 

@@ -1477,7 +1477,7 @@ a-scene canvas {
   color: #329fe8;
 }
 
-.stamp-grid-6 {
+.stamp-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
