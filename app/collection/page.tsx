@@ -5,7 +5,7 @@ export default function CollectionPage() {
     <main className="collection-page">
       <div className="collection-heading">
         <div className="section-badge">
-          <span className="badge-ja">図鑑</span>
+          <span className="badge-ja">コレクション</span>
           <span className="badge-en">Collection</span>
         </div>
       </div>

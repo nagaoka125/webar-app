@@ -196,7 +196,6 @@ export default function RewardsPage() {
             <span className="rewards-kicker">PARTNER STORES</span>
             <h2 id="reward-store-heading">提携店舗のクーポン</h2>
           </div>
-          <span className="reward-demo-badge">仮店舗</span>
         </div>
 
         <div className="reward-store-list">

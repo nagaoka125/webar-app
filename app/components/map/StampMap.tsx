@@ -490,6 +490,12 @@ export default function StampMap() {
 
           <h3>{selectedSpot.name}</h3>
 
+          <img
+            className="spot-detail-image"
+            src={selectedSpot.image}
+            alt={selectedSpot.name}
+          />
+
           <p>{selectedSpot.description}</p>
 
           <p>
