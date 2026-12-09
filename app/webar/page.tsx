@@ -312,7 +312,7 @@ export default function WebARPage() {
 
           model.setAttribute("position", "0 0 0.1");
           model.setAttribute("rotation", "0 0 0");
-          model.setAttribute("scale", "0.2 0.2 0.2");
+          model.setAttribute("scale", "0.5 0.5 0.5");
 
           target.appendChild(model);
           sceneElement.appendChild(target);

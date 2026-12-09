@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { CHARACTERS } from "@/lib/characters";
 import { STAMP_STORAGE_KEY, STAMPS } from "@/lib/stamps";
@@ -39,7 +40,21 @@ export default function CharactersPage() {
               <div className="character-card-top">
                 <div className="character-left-column">
                   <div className={`character-image-box ${unlocked ? "" : "locked"}`}>
-                    {unlocked ? <span aria-hidden="true">{character.icon}</span> : <strong>?</strong>}
+                    {unlocked ? (
+                      character.image ? (
+                        <Image
+                          className="character-portrait"
+                          src={character.image}
+                          alt={character.name}
+                          width={320}
+                          height={320}
+                        />
+                      ) : (
+                        <span className="character-image-missing">画像未登録</span>
+                      )
+                    ) : (
+                      <strong>?</strong>
+                    )}
                   </div>
                   <div className="character-location">
                     <small>会える場所</small>
