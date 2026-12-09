@@ -184,6 +184,8 @@ export default function StampMap() {
     useState<[number, number][] | null>(null);
   const [travelMode, setTravelMode] =
     useState<TravelMode>("bike");
+  const [routeSummaryExpanded, setRouteSummaryExpanded] = useState(true);
+  const [isLocating, setIsLocating] = useState(false);
   const lastRoutedLocationRef = useRef<LastRoutedLocation | null>(null);
   const routeRequestIdRef = useRef(0);
 
@@ -223,6 +225,12 @@ export default function StampMap() {
   }, []);
 
   const getCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      alert("この端末では現在地を取得できません。");
+      return;
+    }
+
+    setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setPosition([
@@ -230,9 +238,16 @@ export default function StampMap() {
           pos.coords.longitude,
         ]);
         setRecenterVersion((version) => version + 1);
+        setIsLocating(false);
       },
       () => {
+        setIsLocating(false);
         alert("現在地を取得できませんでした");
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 15000,
       }
     );
   };
@@ -402,7 +417,7 @@ export default function StampMap() {
         <header className="map-header">
           <div>
             <p>
-              スタンプ{collectedCount} / {STAMPS.length} 個獲得済
+              スタンプ {collectedCount} / {STAMPS.length} 個獲得済
             </p>
           </div>
 
@@ -430,26 +445,39 @@ export default function StampMap() {
         <button
           className="current-location-button"
           onClick={getCurrentLocation}
+          disabled={isLocating}
         >
-          📍 現在地
+          {isLocating ? "📍 取得中..." : "📍 現在地"}
         </button>
 
         {selectedSpot && showRoute && displayedRoute && (
           <div className="map-route-summary" aria-live="polite">
-            <div className="route-stat-row">
-              <span>距離</span>
-              <strong>{formatDistance(displayedRoute.distanceMeters)}</strong>
+            <div className="route-summary-toolbar">
+              <button
+                className="route-summary-toggle"
+                aria-expanded={routeSummaryExpanded}
+                onClick={() => setRouteSummaryExpanded((expanded) => !expanded)}
+              >
+                経路情報 {routeSummaryExpanded ? "▼" : "▲"}
+              </button>
+              <button className="route-end-button" onClick={closeRoutePreview}>
+                経路を終了
+              </button>
             </div>
-            <div className="route-stat-row">
-              <span>{getModeLabel(displayedRoute.mode)}時間</span>
-              <strong>{formatDuration(displayedRoute.durationMinutes)}</strong>
-            </div>
-            <button className="route-end-button" onClick={closeRoutePreview}>
-              経路を終了
-            </button>
+            {routeSummaryExpanded && (
+              <>
+                <div className="route-stat-row">
+                  <span>距離</span>
+                  <strong>{formatDistance(displayedRoute.distanceMeters)}</strong>
+                </div>
+                <div className="route-stat-row">
+                  <span>{getModeLabel(displayedRoute.mode)}時間</span>
+                  <strong>{formatDuration(displayedRoute.durationMinutes)}</strong>
+                </div>
+              </>
+            )}
           </div>
         )}
-      </div>
 
       {selectedSpot && !showRoute && (
         <div className="spot-detail">
@@ -493,6 +521,7 @@ export default function StampMap() {
           </button>
         </div>
       )}
+      </div>
     </main>
   );
 }
