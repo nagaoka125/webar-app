@@ -259,7 +259,7 @@ export default function WebARPage() {
         sceneElement.setAttribute(
           "mindar-image",
           [
-            "imageTargetSrc: /assets/targets/all-targets.mind",
+            "imageTargetSrc: /assets/targets/targets.mind",
             "autoStart: false",
             "maxTrack: 1",
             "uiLoading: yes",
