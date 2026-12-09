@@ -280,6 +280,8 @@ export default function StampMap() {
         mode,
       });
       setRouteCoordinates(result.coordinates);
+      setShowRoute(true);
+      setRoutePreview(null);
     } catch (error) {
       console.error(error);
       const fallbackDistance = getDistanceMeters(
@@ -309,7 +311,19 @@ export default function StampMap() {
         position,
         [spot.latitude, spot.longitude],
       ]);
+      setShowRoute(true);
+      setRoutePreview(null);
     }
+  };
+
+  const selectSpot = (spot: StampSpot) => {
+    routeRequestIdRef.current += 1;
+    lastRoutedLocationRef.current = null;
+    setSelectedSpot(spot);
+    setRoutePreview(null);
+    setShowRoute(false);
+    setRouteCoordinates(null);
+    setDisplayedRoute(null);
   };
 
   useEffect(() => {
@@ -368,13 +382,6 @@ export default function StampMap() {
     void refreshRoute();
   }, [position, selectedSpot, showRoute, travelMode]);
 
-  const confirmRouteDisplay = () => {
-    if (!routePreview) return;
-
-    setShowRoute(true);
-    setRoutePreview(null);
-  };
-
   const closeRoutePreview = () => {
     routeRequestIdRef.current += 1;
     lastRoutedLocationRef.current = null;
@@ -383,20 +390,6 @@ export default function StampMap() {
     setSelectedSpot(null);
     setRouteCoordinates(null);
     setDisplayedRoute(null);
-  };
-
-  const openGoogleMapsRoute = (spot: StampSpot) => {
-    const origin = position
-      ? `&origin=${position[0]},${position[1]}`
-      : "";
-
-    const mode = travelMode === "bike" ? "bicycling" : "walking";
-    const url =
-      `https://www.google.com/maps/dir/?api=1` +
-      `&destination=${spot.latitude},${spot.longitude}` +
-      `${origin}&travelmode=${mode}`;
-
-    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   if (!ready) {
@@ -408,9 +401,8 @@ export default function StampMap() {
       <div className="map-container">
         <header className="map-header">
           <div>
-            <h2>スタンプラリー</h2>
             <p>
-              {collectedCount} / {STAMPS.length} 個獲得
+              スタンプ{collectedCount} / {STAMPS.length} 個獲得済
             </p>
           </div>
 
@@ -432,7 +424,7 @@ export default function StampMap() {
           showRoute={showRoute}
           routeCoordinates={routeCoordinates}
           recenterVersion={recenterVersion}
-          onSelectSpot={prepareRoutePreview}
+          onSelectSpot={selectSpot}
         />
 
         <button
@@ -452,76 +444,14 @@ export default function StampMap() {
               <span>{getModeLabel(displayedRoute.mode)}時間</span>
               <strong>{formatDuration(displayedRoute.durationMinutes)}</strong>
             </div>
+            <button className="route-end-button" onClick={closeRoutePreview}>
+              経路を終了
+            </button>
           </div>
         )}
       </div>
 
-      {routePreview && (
-        <div className="route-confirm-overlay">
-          <div className="route-confirm-modal">
-            <h3>経路を表示しますか？</h3>
-
-            <div className="route-confirm-content">
-              <p className="route-confirm-label">
-                {routePreview.spot.name}
-              </p>
-
-              <div className="route-mode-select-wrap">
-                <label htmlFor="travel-mode">移動手段</label>
-                <select
-                  id="travel-mode"
-                  value={travelMode}
-                  onChange={(e) => {
-                    const nextMode = e.target.value as TravelMode;
-                    setTravelMode(nextMode);
-                    prepareRoutePreview(routePreview.spot, nextMode);
-                  }}
-                >
-                  <option value="bike">自転車</option>
-                  <option value="walk">徒歩</option>
-                </select>
-              </div>
-
-              <div className="route-stat-row">
-                <span>距離</span>
-                <strong>
-                  {routePreview.isLoading
-                    ? "計算中..."
-                    : formatDistance(routePreview.distanceMeters)}
-                </strong>
-              </div>
-
-              <div className="route-stat-row">
-                <span>{getModeLabel(travelMode)}時間</span>
-                <strong>
-                  {routePreview.isLoading
-                    ? "計算中..."
-                    : formatDuration(routePreview.durationMinutes)}
-                </strong>
-              </div>
-            </div>
-
-            <div className="route-confirm-actions">
-              <button
-                className="route-cancel-button"
-                onClick={() => setRoutePreview(null)}
-              >
-                キャンセル
-              </button>
-
-              <button
-                className="route-accept-button"
-                onClick={confirmRouteDisplay}
-                disabled={routePreview.isLoading}
-              >
-                {routePreview.isLoading ? "計算中..." : "経路を表示"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {selectedSpot && !routePreview && (
+      {selectedSpot && !showRoute && (
         <div className="spot-detail">
           <button
             className="close-button"
@@ -542,18 +472,24 @@ export default function StampMap() {
                 : "スタンプ対象外のスポット"}
           </p>
 
-          <button
-            className="route-button"
-            onClick={() => prepareRoutePreview(selectedSpot)}
-          >
-            🗺 {getModeLabel(travelMode)}で経路を表示
-          </button>
+          <div className="route-mode-select-wrap">
+            <label htmlFor="travel-mode">移動手段</label>
+            <select
+              id="travel-mode"
+              value={travelMode}
+              onChange={(event) => setTravelMode(event.target.value as TravelMode)}
+            >
+              <option value="bike">自転車</option>
+              <option value="walk">徒歩</option>
+            </select>
+          </div>
 
           <button
-            className="route-button alt"
-            onClick={() => openGoogleMapsRoute(selectedSpot)}
+            className="route-button"
+            disabled={routePreview?.isLoading}
+            onClick={() => void prepareRoutePreview(selectedSpot)}
           >
-            🚶 Googleマップで開く
+            {routePreview?.isLoading ? "経路を計算中..." : `🗺 ${getModeLabel(travelMode)}で経路を表示`}
           </button>
         </div>
       )}

@@ -839,6 +839,24 @@ a-scene canvas {
   pointer-events: none;
 }
 
+.route-end-button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.route-end-button:hover {
+  background: #cbd5e1;
+}
+
 .map-route-summary {
   position: absolute;
   z-index: 70;
@@ -849,7 +867,7 @@ a-scene canvas {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .progress-bar {
