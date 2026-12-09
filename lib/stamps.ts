@@ -28,7 +28,7 @@ export const STAMPS: Stamp[] = [
     stampId: "stamp-02",
     label: "利休屋敷跡",
     targetSrc: "/assets/targets/targets02.mind",
-    modelSrc: "/assets/models/model04.glb",
+    modelSrc: "/assets/models/model02.glb",
   },
   {
     id: "stamp-03",
@@ -38,7 +38,7 @@ export const STAMPS: Stamp[] = [
     stampId: "stamp-03",
     label: "さかい利晶の杜",
     targetSrc: "/assets/targets/targets03.mind",
-    modelSrc: "/assets/models/model05.glb",
+    modelSrc: "/assets/models/model03.glb",
   },
   {
     id: "stamp-04",
