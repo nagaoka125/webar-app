@@ -53,7 +53,6 @@ function MapController({
     if (recenterVersion !== previousRecenterVersion.current) {
       previousRecenterVersion.current = recenterVersion;
       if (position) {
-        centeredOnInitialPosition.current = true;
         map.flyTo(position, Math.max(map.getZoom(), 16));
       }
       return;
@@ -73,6 +72,7 @@ function MapController({
       centeredOnInitialPosition.current = true;
       map.flyTo(position, 16);
     }
+
   }, [position, selectedSpot, recenterVersion, map]);
 
   return null;
@@ -89,7 +89,7 @@ export default function MapContent({
 }: Props) {
   return (
     <MapContainer
-      center={[34.7025, 135.4959]}
+      center={[34.573726, 135.483055]}
       zoom={15}
       zoomControl={false}
       style={{
