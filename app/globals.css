@@ -1518,11 +1518,35 @@ a-scene canvas {
 }
 
 .webar-page {
+  position: fixed;
+  top: 60px;
+  right: 0;
+  bottom: calc(65px + env(safe-area-inset-bottom) + 69px);
+  left: 0;
+  overflow: hidden;
+  padding: 8px;
+}
+
+.webar-camera {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px 16px 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #000;
+}
+
+.webar-error {
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  max-height: 30%;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
 }
 
 .webar-controls {

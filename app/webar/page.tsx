@@ -42,6 +42,7 @@ export default function WebARPage() {
   const loadingTokensRef = useRef<Map<string, number>>(new Map());
   const startPromiseRef = useRef<Promise<void> | null>(null);
   const runningRef = useRef(false);
+  const loadingOverlayRef = useRef<HTMLElement | null>(null);
 
   const router = useRouter();
 
@@ -398,6 +399,14 @@ export default function WebARPage() {
 
         systemRef.current = system;
 
+        const loadingOverlay = document.querySelector<HTMLElement>(
+          ".mindar-ui-loading"
+        );
+        if (loadingOverlay) {
+          container.appendChild(loadingOverlay);
+          loadingOverlayRef.current = loadingOverlay;
+        }
+
         // MindARの動画はa-sceneの親要素に追加される。
         // MindAR自身が設定する映像サイズは変更しない。
         const updateVideoStyles = () => {
@@ -478,6 +487,7 @@ export default function WebARPage() {
 
       systemRef.current = null;
       sceneRef.current = null;
+      loadingOverlayRef.current = null;
       startPromiseRef.current = null;
       runningRef.current = false;
 
@@ -536,6 +546,7 @@ export default function WebARPage() {
   const stopAR = () => {
     try {
       systemRef.current?.stop();
+      loadingOverlayRef.current?.classList.add("hidden");
 
       runningRef.current = false;
       setIsRunning(false);
@@ -596,6 +607,7 @@ export default function WebARPage() {
     <main className="webar-page">
       {errorMessage && (
         <pre
+          className="webar-error"
           style={{
             color: "red",
             whiteSpace: "pre-wrap",
@@ -608,11 +620,12 @@ export default function WebARPage() {
 
       <div
         ref={containerRef}
+        className="webar-camera"
         style={{
           width: "100%",
-          height: "70vh",
-          minHeight: 360,
-          marginBottom: 88,
+          height: "100%",
+          minHeight: 0,
+          marginBottom: 0,
           position: "relative",
           isolation: "isolate",
           overflow: "hidden",
