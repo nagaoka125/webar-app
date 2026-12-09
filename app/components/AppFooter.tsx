@@ -38,7 +38,7 @@ export default function AppFooter() {
           <rect x="4" y="2" width="16" height="20" rx="2" />
           <path d="M8 6h8M8 10h8M8 14h8" />
         </svg>
-        <span className="nav-label-ja">図鑑</span>
+        <span className="nav-label-ja">コレクション</span>
       </Link>
 
       <Link href="/rewards" className="bottom-nav-btn">

@@ -1162,13 +1162,43 @@ a-scene canvas {
 }
 
 .collection-page {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: calc(100vh - 150px);
+  display: block;
+  width: 100%;
+  min-height: calc(100dvh - 150px);
   max-width: 600px;
   margin: 0 auto;
-  padding: 16px 16px 30px;
+  padding: 8px 0 30px;
+}
+
+.collection-tabs {
+  position: sticky;
+  top: 60px;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 16px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.12);
+}
+
+.collection-tab {
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #37617c;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.collection-tab.active {
+  background: #329fe8;
+  color: #fff;
+  box-shadow: 0 2px 7px rgba(50, 159, 232, 0.25);
 }
 
 .collection-heading {

@@ -592,7 +592,7 @@ export default function WebARPage() {
 
       setErrorMessage("");
 
-      router.push("/stamp");
+      router.push("/collection");
     } catch (error) {
       console.error("[AR] スタンプ獲得失敗:", error);
       setErrorMessage("スタンプを獲得できませんでした。");

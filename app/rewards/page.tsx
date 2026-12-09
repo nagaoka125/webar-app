@@ -154,7 +154,7 @@ export default function RewardsPage() {
           <span className="rewards-kicker">STAMP REWARDS</span>
           <h1>景品交換</h1>
         </div>
-        <Link href="/stamp" className="rewards-stamp-link">
+        <Link href="/collection" className="rewards-stamp-link">
           スタンプ帳
         </Link>
       </header>
