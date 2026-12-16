@@ -118,6 +118,7 @@ export default function ChatPage() {
 					{ role: "assistant", content: data.reply as string },
 				],
 			}));
+			void playSpeech(data.reply, `${character}-${nextMessages.length}`);
 			scrollToBottom();
 		} catch (caughtError) {
 			setError(
