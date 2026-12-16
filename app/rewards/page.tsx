@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { STAMP_STORAGE_KEY, STAMPS } from "@/lib/stamps";
 
 const REWARD_COUPON_STORAGE_KEY = "webar-reward-coupons";
-const STAMPS_PER_COUPON = 3;
+const STAMPS_PER_COUPON = 4;
 
 const couponOffers = [
   {
@@ -160,7 +160,7 @@ export default function RewardsPage() {
       </header>
 
       <section className="rewards-progress-card" aria-label="クーポン交換状況">
-        <p className="rewards-progress-label">スタンプを3個集めるごとにクーポン1枚</p>
+        <p className="rewards-progress-label">スタンプを4個集めるごとにクーポン1枚</p>
         <div className="rewards-progress-values">
           <strong>{ownedStampCount} / {STAMPS.length} 個</strong>
           <span>発行可能 {availableCouponCount} 枚</span>

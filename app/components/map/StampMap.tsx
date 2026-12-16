@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { STAMPS } from "@/lib/stamps";
 import type { StampSpot } from "@/lib/spots";
@@ -162,6 +163,7 @@ const getModeLabel = (mode: TravelMode) => {
 };
 
 export default function StampMap() {
+  const router = useRouter();
   const { collectedIds, ready } = useCollectedStamps();
 
   const [position, setPosition] =
@@ -225,6 +227,11 @@ export default function StampMap() {
   }, []);
 
   const getCurrentLocation = () => {
+    if (position) {
+      setRecenterVersion((version) => version + 1);
+      return;
+    }
+
     if (!navigator.geolocation) {
       alert("この端末では現在地を取得できません。");
       return;
@@ -433,6 +440,7 @@ export default function StampMap() {
         </header>
 
         <MapContent
+          key={router.bfcacheId}
           collectedIds={collectedIds}
           position={position}
           selectedSpot={selectedSpot}
